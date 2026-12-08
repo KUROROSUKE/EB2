@@ -10,6 +10,7 @@
   const bonus = (role, element) => role.recipe[element] ? 1.5 : 1;
   const affinity = (role, other) => role.points && other.points && role.beats.includes(other.formula) ? 1.6 : 1;
   const guards = (role, passed) => role.points > 0 && passed === role.materialKey;
+  const familiarity = role => role.minSet === 'extended' ? 1.2 : role.minSet === 'standard' ? 1.1 : 1;
   const normalizeFormula = value => String(value).normalize('NFKC').replace(/[\s.∙⋅]/g, '').replace(/・/g, '·');
   function scoreProfiles(discovered = null, hintUsed = []) {
     return [0, 1].map(seat => ({
@@ -26,7 +27,7 @@
   }
   function roleBase(role, element, fused, profile) {
     const modifiers = roleModifiers(role, profile);
-    return role.points * bonus(role, element) * modifiers.discovery * modifiers.hint / (fused ? 1.2 : 1);
+    return role.points * familiarity(role) * bonus(role, element) * modifiers.discovery * modifiers.hint / (fused ? 1.2 : 1);
   }
   function canDeclare(ownMoves, declarationStart) {
     return ownMoves >= declarationStart;
@@ -46,6 +47,7 @@
     if (kind === 'fusion') fusion[caller] = 1 / 1.2;
     if (hasReply && !protectedRole) response[reply] = 1 / 1.5;
     return {
+      familiarities: pair.map(familiarity),
       bonuses: pair.map(role => bonus(role, element)),
       discoveries: modifiers.map(modifier => modifier.discovery),
       hints: modifiers.map(modifier => modifier.hint),
@@ -54,9 +56,9 @@
     };
   }
   function roundScores(pair, element, caller, kind, passed, profiles) {
-    const {bonuses, discoveries, hints, fusion, response, matchup} = scoreFactors(pair, element, caller, kind, passed, profiles);
+    const {familiarities, bonuses, discoveries, hints, fusion, response, matchup} = scoreFactors(pair, element, caller, kind, passed, profiles);
     return pair.map((role, index) => Math.round(
-      role.points * bonuses[index] * discoveries[index] * hints[index] * fusion[index] * response[index] * matchup[index]
+      role.points * familiarities[index] * bonuses[index] * discoveries[index] * hints[index] * fusion[index] * response[index] * matchup[index]
     ));
   }
   function finalMargin(pair, element, caller, kind, passed, profiles) {
@@ -359,6 +361,6 @@
   }
 
   window.ElementBattleCpu = {
-    create, normalizeFormula, scoreProfiles, roleModifiers, scoreFactors, roundScores, roleBase, affinity, guards, canDeclare, exchangeEnd
+    create, normalizeFormula, scoreProfiles, roleModifiers, scoreFactors, roundScores, roleBase, familiarity, affinity, guards, canDeclare, exchangeEnd
   };
 })();

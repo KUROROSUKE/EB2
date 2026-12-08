@@ -27,5 +27,37 @@
   const nextAction = rounds => complete(rounds) ? 'rematch' : 'next-round';
   const nextRounds = rounds => complete(rounds) ? [] : rounds.slice();
 
-  window.ElementBattleMatch = {roundsPerGame, record, totals, forSeat, complete, nextAction, nextRounds};
+  function countElements(symbols) {
+    const counts = new Map();
+    for (const symbol of symbols) counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
+    return counts;
+  }
+
+  function observeMaterials(known, symbols) {
+    for (const [symbol, count] of countElements(symbols)) {
+      known.set(symbol, Math.max(count, known.get(symbol) ?? 0));
+    }
+  }
+
+  function observeExchange(known, {discarded, taken}) {
+    if (known.has(discarded)) {
+      const count = known.get(discarded) - 1;
+      if (count) known.set(discarded, count);
+      else known.delete(discarded);
+    }
+    if (taken) known.set(taken, (known.get(taken) ?? 0) + 1);
+  }
+
+  function knownHand(known, materials) {
+    const visible = countElements(materials);
+    return [...known].flatMap(([symbol, count]) => {
+      const hidden = count - (visible.get(symbol) ?? 0);
+      return hidden > 0 ? [{symbol, count: hidden}] : [];
+    });
+  }
+
+  window.ElementBattleMatch = {
+    roundsPerGame, record, totals, forSeat, complete, nextAction, nextRounds,
+    observeMaterials, observeExchange, knownHand
+  };
 })();

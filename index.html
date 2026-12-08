@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>エレメント・バトル v40</title>
+<title>エレメント・バトル v50</title>
 <style>
 :root{color-scheme:light dark;background:light-dark(#FFFFFF,#222522)}
 body{margin:0;padding:clamp(7px,3vw,34px) clamp(4px,2vw,22px)}
@@ -135,139 +135,131 @@ html.eb-fitted body {padding-block:8px}
 #eb-tally .game-table:has(.board:not([hidden]),.outcome:not([hidden])) {width:min(100%,1040px);margin-inline:auto}
 #eb-tally .game-table[data-scaled] {transform:scale(var(--table-scale))}
 #eb-tally .home {
-  --home-accent:light-dark(#2454BC,#C4DAFF);
-  --home-on-accent:light-dark(#FFFFFF,#172D52);
-  position:relative;isolation:isolate;overflow:hidden;
-  display:grid;align-content:start;gap:clamp(16px,3.2cqw,40px);
-  padding:clamp(16px,3.5cqw,40px);min-height:min(82vh,820px);
-  border-radius:inherit;background:light-dark(#DFE8D7,#27372C);
+  --home-title:light-dark(#163C33,#DBF0E6);
+  --home-color:light-dark(#225E62,#A8DEDF);
+  --home-nav:light-dark(#F8FBF7,#314D40);
+  display:grid;align-content:center;gap:clamp(20px,4.5cqw,60px);
+  padding:clamp(14px,4.4cqw,56px);min-height:min(73svh,680px);
+  border-radius:inherit;background:light-dark(#E8EFE7,#253B32);
 }
-#eb-tally .home::before,#eb-tally .home::after {
-  content:"";position:absolute;z-index:-1;width:clamp(130px,23cqw,275px);aspect-ratio:1;
-  border:1px solid color-mix(in srgb,var(--edge) 42%,transparent);border-radius:50%;pointer-events:none;
+#eb-tally .home-links {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.3cqw,18px);
 }
-#eb-tally .home::before {left:0;top:0;transform:translate(-49%,-45%)}
-#eb-tally .home::after {right:0;bottom:0;transform:translate(44%,49%)}
-#eb-tally .home-top,#eb-tally .home-tools,#eb-tally .home-wordmark {
-  display:flex;align-items:center;gap:8px;
+#eb-tally .home-links button {
+  min-height:46px;min-width:0;padding:8px 3px;border:1px solid color-mix(in srgb,var(--home-color) 28%,transparent);
+  border-radius:8px;background:var(--home-nav);color:var(--home-title);
+  font-size:clamp(13px,1.65cqw,18px);font-weight:800;
 }
-#eb-tally .home-top {justify-content:space-between;min-width:0}
-#eb-tally .home-wordmark {font:800 clamp(11px,1.45cqw,17px)/1.2 system-ui,sans-serif;letter-spacing:.07em}
-#eb-tally .home-wordmark span {
-  display:grid;place-items:center;width:42px;aspect-ratio:1;border-radius:12px;
-  background:light-dark(#14291F,#A6C7A6);color:light-dark(#FFFFFF,#16271B);box-shadow:0 4px 9px var(--shade);
-}
-#eb-tally .home-icon {
-  display:grid;place-items:center;width:44px;height:44px;border-radius:13px;border:1px solid var(--edge);
-  background:color-mix(in srgb,var(--shared) 70%,transparent);font-size:20px;
-}
+#eb-tally .home-links button:hover {border-color:var(--home-color);background:var(--shared)}
 #eb-tally .home-hero {
-  display:grid;grid-template-columns:minmax(0,430px) minmax(0,440px);
-  grid-template-areas:"copy preview" "start preview";align-items:center;justify-content:space-between;
-  gap:clamp(12px,2.6cqw,32px) clamp(16px,5cqw,93px);margin-inline:clamp(0px,3.5cqw,44px);
-}
-#eb-tally .home-copy {grid-area:copy;display:grid;justify-items:start;gap:clamp(12px,2cqw,24px);min-width:0}
-#eb-tally .home-kicker {
-  display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--edge) 65%,transparent);
-  background:color-mix(in srgb,var(--shared) 72%,transparent);color:var(--muted);font-size:clamp(10px,1.16cqw,14px);font-weight:700;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  grid-template-areas:"title sample" "modes sample";align-items:center;
+  gap:clamp(14px,2.8cqw,36px) clamp(16px,5.2cqw,68px);
 }
 #eb-tally .home h1 {
-  width:fit-content;min-width:0;margin:0;padding:4px 0 14px;
-  font-size:clamp(31px,6.7cqw,77px);font-weight:900;line-height:1.10;letter-spacing:-.08em;
-  transform:skew(-7deg) rotate(-5deg);transform-origin:40% 55%;
+  grid-area:title;
+  margin:0;color:var(--home-title);font-size:clamp(42px,7.3cqw,86px);
+  font-weight:900;letter-spacing:-.055em;line-height:1.08;
 }
-#eb-tally .brand-line {
-  position:relative;display:block;width:max-content;color:#C6D8F7;
-  paint-order:stroke fill;-webkit-text-stroke:clamp(3px,.68cqw,8px) #11264A;
-  text-shadow:0 1px #1C3B6A,0 4px #244B86,0 7px #1D3B70,0 11px #10264E,0 15px 12px var(--shade);
-}
-#eb-tally .brand-line::after {
-  content:attr(data-logo);position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(#FFFFFF 1%,#F1F6FD 43%,#8BA5CD 52%,#E0EEFF 64%,#A5BEE8 95%);
-  background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none;
-}
-#eb-tally .brand-gold {margin:0 0 0 .35em;color:#F4BD56;transform:scale(1.04);transform-origin:left}
-#eb-tally .brand-gold::after {background-image:linear-gradient(#FFF4CB,#FFDB79 48%,#D58A2B 58%,#FFCF62 74%,#FFEBAC)}
-#eb-tally .home-intro {color:var(--muted);font-size:clamp(14px,1.74cqw,21px);font-weight:700;line-height:1.7}
+#eb-tally .home h1 span {display:block;color:var(--home-color)}
 #eb-tally .home-preview {
-  grid-area:preview;position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;min-width:0;
-  gap:clamp(12px,2.1cqw,26px);min-height:clamp(220px,32cqw,370px);border-radius:26px;padding:clamp(14px,3cqw,40px) 8px;
-  border:1px solid color-mix(in srgb,var(--edge) 78%,transparent);box-shadow:0 12px 30px -15px var(--shade);
-  background:light-dark(#F0F4ED,#344639);
+  grid-area:sample;display:grid;place-items:center;align-content:center;gap:clamp(9px,1.6cqw,21px);
+  min-width:0;min-height:clamp(126px,27cqw,320px);padding-block:9px;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 39%,light-dark(#FAFCF3,#4A6957),transparent 76%);
+  --hand-card:clamp(40px,7.8cqw,94px);--element-size:clamp(26px,4.8cqw,56px);
 }
-#eb-tally .home-preview::before {
-  content:"";position:absolute;inset:-10% -3%;z-index:-1;border:1px solid color-mix(in srgb,var(--edge) 34%,transparent);
-  border-radius:50%;pointer-events:none;
+#eb-tally .home-recipe {display:flex;justify-content:center;align-items:center;gap:clamp(4px,.9cqw,12px)}
+#eb-tally .home-recipe .card-face:first-child {rotate:-5deg}
+#eb-tally .home-recipe .card-face:last-child {rotate:5deg}
+#eb-tally .home-recipe > span:not(.card-face),#eb-tally .water-equals {
+  color:var(--home-color);font-size:clamp(14px,2.2cqw,25px);font-weight:750;
 }
-#eb-tally .sample-question {color:var(--muted);font-size:clamp(12px,1.5cqw,16px);font-weight:700;letter-spacing:.08em}
-#eb-tally .specimen-cards {
-  --hand-card:clamp(50px,11cqw,86px);--element-size:clamp(27px,5.3cqw,42px);
-  display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.1cqw,13px);
+#eb-tally .home-water {
+  position:relative;isolation:isolate;display:flex;align-items:center;
+  justify-content:center;gap:clamp(6px,1.4cqw,16px);padding:6px 8px;
 }
-#eb-tally .sample-elements {--hand-card:clamp(57px,8.4cqw,99px);--element-size:clamp(33px,5.2cqw,60px)}
-#eb-tally .sample-elements .card-face:first-child {transform:rotate(-4deg) translateY(4px)}
-#eb-tally .sample-elements .card-face:nth-child(2) {transform:rotate(2deg) translateY(-3px)}
-#eb-tally .sample-elements .card-face:last-child {transform:rotate(4deg) translateY(4px)}
-#eb-tally .sample-elements>span:not(.card-face) {color:var(--muted);font-weight:800}
-#eb-tally .sample-result {display:flex;gap:clamp(8px,1.6cqw,20px);align-items:center;color:var(--muted);font-size:13px;font-weight:700}
-#eb-tally .sample-result strong {display:block;font:800 clamp(20px,2.5cqw,29px)/1.1 system-ui,sans-serif;color:var(--ink)}
-#eb-tally .sample-result .water-drop {width:clamp(30px,5.3cqw,59px);height:auto;aspect-ratio:1}
-#eb-tally .home-start {grid-area:start;display:grid;gap:12px;width:100%}
-#eb-tally .home-start .home-primary {
-  display:flex;align-items:center;justify-content:center;gap:12px;min-height:clamp(49px,6cqw,66px);
-  border-radius:15px;background:var(--home-accent);color:var(--home-on-accent);
-  font-size:clamp(15px,1.9cqw,22px);font-weight:800;box-shadow:0 6px 0 light-dark(#193C8A,#7294C8),0 11px 19px -8px var(--shade);
-  margin-bottom:5px;
+#eb-tally .home-water::before {
+  content:"";position:absolute;inset:-24% -14%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse,light-dark(#46CFFF66,#42B9F066),transparent 70%);
 }
-#eb-tally .home-primary small {padding:4px 8px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--home-on-accent) 20%,transparent)}
-#eb-tally .mode-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#eb-tally .home-water .water-drop {
+  width:clamp(29px,5.4cqw,60px);aspect-ratio:1;flex:none;rotate:45deg;
+  border-radius:13% 62% 57% 62%;
+  background:radial-gradient(ellipse at 29% 28%,#FFFFFF 4%,#B8F6FF 18%,#37C5F5 43%,#167AE4 76%,#0D4FAF 100%);
+  box-shadow:inset -3px -5px 10px #07387755,0 4px 12px #118DD673;
+}
+#eb-tally .home-water strong {
+  color:light-dark(#124DBA,#8DE1FF);white-space:nowrap;
+  font:900 clamp(34px,6.2cqw,68px)/1 system-ui,sans-serif;letter-spacing:-.045em;
+}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  #eb-tally .home-water strong {
+    background-image:linear-gradient(165deg,
+      light-dark(#1156BD,#D8F8FF) 10%,light-dark(#168BC9,#80DFFF) 48%,light-dark(#1847AB,#72B4FF) 85%);
+    background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+}
+#eb-tally .water-caption {
+  align-self:center;padding:3px 7px;border-radius:6px;
+  background:light-dark(#1762B8,#A7E9FF);color:light-dark(#FFFFFF,#123366);
+  font-size:clamp(12px,1.58cqw,19px);font-weight:850;
+}
+#eb-tally .mode-actions {grid-area:modes;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #eb-tally .mode-actions button {
-  min-height:clamp(44px,4.7cqw,54px);padding-inline:5px;border-radius:14px;border-color:color-mix(in srgb,var(--home-accent) 43%,var(--edge));
-  color:var(--home-accent);background:color-mix(in srgb,var(--shared) 80%,transparent);font-size:clamp(12px,1.4cqw,16px);
+  min-height:clamp(48px,5.6cqw,66px);padding:7px 3px;border-radius:8px;
+  font-size:clamp(13px,1.72cqw,19px);font-weight:800;white-space:normal;
 }
-#eb-tally .home-tip {text-align:center;color:var(--muted);font-size:clamp(10px,1.12cqw,13px);font-weight:650}
-#eb-tally .home-links {display:flex;justify-content:center;flex-wrap:wrap;gap:5px clamp(7px,2cqw,24px);margin-top:clamp(0px,1cqw,12px)}
-#eb-tally .home-links button {min-height:44px;background:none;border:0;padding:5px;color:var(--muted);font-size:clamp(11px,1.2cqw,14px);font-weight:720}
-#eb-tally .home-links button:hover {text-decoration:underline}
+#eb-tally .mode-actions .tutorial-start {
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 9px;
+  border-color:var(--home-color);
+  background:color-mix(in srgb,var(--home-color) 11%,var(--home-nav));color:var(--home-title);
+}
+#eb-tally .tutorial-start small {
+  padding:2px 7px;border-radius:999px;background:var(--home-nav);
+  color:var(--home-title);font-weight:750;font-size:.78em;white-space:nowrap;
+}
 #eb-tally .home-dialog {max-width:550px}
-#eb-tally .home-rules-content p {margin:6px 0 10px}
 #eb-tally .home .setup {text-align:center}
-#eb-tally .water-practice {
-  display:grid;justify-items:center;gap:14px;padding:clamp(14px,5cqw,40px);
-  min-height:min(70svh,570px);background:var(--shared);border-radius:inherit;text-align:center;
-}
-#eb-tally .practice-board {
-  width:min(100%,610px);padding:12px;display:grid;gap:8px;border:1px solid var(--edge);
-  border-radius:16px;background:var(--felt);
-}
-#eb-tally .practice-stage,#eb-tally .practice-hand {min-height:calc(var(--hand-card) / .75 + 6px)}
-#eb-tally .practice-stage {background:var(--mat);border:1px solid var(--edge);border-radius:10px}
-#eb-tally .practice-progress {color:var(--muted);font-weight:700}
-#eb-tally .water-success {width:min(100%,580px);min-height:220px;display:grid;place-items:center;gap:9px;align-content:center}
-#eb-tally .water-drop {
-  position:relative;isolation:isolate;width:62px;height:62px;border-radius:10% 55% 55% 55%;transform:rotate(45deg);
-  background:radial-gradient(circle at 31% 30%,#EEF9FF 1%,#9BE8FF 14%,#35ADFF 44%,#155ABB 90%);
-  box-shadow:inset -5px -5px 14px #144DA8A0,0 3px 9px #147FC46A;
-}
-#eb-tally .water-ripple {width:96px;height:20px;border:2px solid var(--action);border-radius:50%;opacity:.46;animation:eb-water-ripple .30s ease-out both}
-#eb-tally .water-success h3 {font-size:clamp(22px,5cqw,38px);color:var(--success)}
-@keyframes eb-water-ripple {from{transform:scale(.48);opacity:.8}to{transform:scale(1.25);opacity:.28}}
 @container(max-width:620px) {
-  #eb-tally .home-hero {grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "preview" "start";justify-items:center;gap:14px;margin-inline:0}
-  #eb-tally .home-copy {justify-items:center;text-align:center}
-  #eb-tally .home h1 {font-size:clamp(34px,10.2cqw,60px);text-align:left}
-  #eb-tally .home-preview,#eb-tally .home-start {width:min(100%,390px)}
-  #eb-tally .home-preview {padding-block:13px;min-height:0;gap:9px;border-radius:17px}
-  #eb-tally .sample-elements {--hand-card:clamp(46px,13cqw,63px);--element-size:clamp(27px,6cqw,39px)}
+  #eb-tally .home {gap:18px;padding:12px;min-height:0}
+  #eb-tally .home-hero {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "modes" "sample";
+    justify-items:stretch;gap:14px;
+  }
+  #eb-tally .home h1 {font-size:clamp(31px,9.4cqw,54px);text-align:center}
+  #eb-tally .home-preview {
+    --hand-card:clamp(39px,12.8cqw,62px);--element-size:clamp(24px,7.25cqw,37px);
+  }
 }
-#eb-tally .cpu-settings {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 15px;color:var(--muted);font-size:14px}
-#eb-tally .cpu-settings label {display:inline-flex;align-items:center;gap:6px;min-height:40px}
-#eb-tally .cpu-settings select {font:inherit;color:var(--ink);background:var(--shared);border:1px solid var(--edge);border-radius:7px;min-height:34px;padding-inline:6px}
+#eb-tally .settings-section + .settings-section {margin-top:14px;padding-top:13px;border-top:1px solid var(--edge)}
+#eb-tally .settings-section h3,#eb-tally .history-section h3 {font-size:15px;margin-bottom:7px}
+#eb-tally .cpu-settings {display:grid;gap:6px;color:var(--ink);font-size:14px}
+#eb-tally .cpu-settings label {display:flex;align-items:center;gap:8px;min-height:36px}
+#eb-tally .cpu-settings label:has(select) {justify-content:space-between}
+#eb-tally .cpu-settings select {
+  font:inherit;color:var(--ink);background:var(--shared);border:1px solid var(--edge);
+  border-radius:6px;min-height:36px;padding-inline:9px;
+}
 #eb-tally .cpu-settings input {accent-color:var(--action)}
-#eb-tally .cpu-history {max-width:min(100%,420px);color:var(--muted);font-size:13px}
-#eb-tally .cpu-history summary {width:max-content;max-width:100%;margin:auto;padding:4px}
-#eb-tally .cpu-history table {width:100%;margin:5px auto 8px;border-collapse:collapse}
-#eb-tally .cpu-history th,#eb-tally .cpu-history td {padding:4px 6px;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
+#eb-tally .settings-row {
+  min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px 9px;flex-wrap:wrap;
+}
+#eb-tally .settings-row:has(input[type="range"]) {flex-wrap:nowrap}
+#eb-tally .settings-row input[type="range"] {flex:1 1 100px;min-width:45px;margin:0}
+#eb-tally .settings-row output {min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#eb-tally .settings-note,#eb-tally .history-empty {font-size:13px;color:var(--muted)}
+#eb-tally .history-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 16px;text-align:center;
+}
+#eb-tally .history-grid div {background:var(--felt);padding:7px 3px;border-radius:6px}
+#eb-tally .history-grid dt {font-size:clamp(11px,1.3cqw,13px);color:var(--muted)}
+#eb-tally .history-grid dd {margin:2px 0 0;font-size:clamp(15px,2.4cqw,23px);font-weight:750;font-variant-numeric:tabular-nums}
+#eb-tally .history-summary {margin:0 0 9px;font-weight:750}
+#eb-tally .history-section + .history-section {margin-top:14px;padding-top:13px;border-top:1px solid var(--edge)}
+#eb-tally .history-section table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#eb-tally .history-section :is(th,td) {padding:5px 3px;border-bottom:1px solid var(--edge);text-align:left}
+#eb-tally .history-section .match-score-row {white-space:nowrap}
+#eb-tally .history-section table + p {margin-top:6px}
 #eb-tally .cpu-learning-note {margin:0 auto 12px;text-align:center;color:var(--muted);font-size:13px}
 #eb-tally .setup {color:var(--muted);font-size:14px}
 #eb-tally .setup .actions {margin-top:10px}
@@ -286,21 +278,14 @@ html.eb-fitted body {padding-block:8px}
 }
 #eb-tally .game-table:has(.board:not([hidden])) {border:0;border-radius:0;box-shadow:none}
 #eb-tally .board {overflow:hidden}
-#eb-tally .match-bar {
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 16px;
-  padding:10px 47px 10px clamp(9px,3cqw,24px);background:var(--shared);
-  font-size:14px;
-}
 #eb-tally .match-score {color:var(--muted);font-variant-numeric:tabular-nums}
 #eb-tally .result-standing {width:min(100%,510px);margin:-3px auto 16px;text-align:center}
 #eb-tally .total-label {display:block;margin-bottom:5px;font-size:13px;font-weight:650;color:var(--muted)}
 #eb-tally .match-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #eb-tally .total-side {
   display:grid;justify-items:center;gap:2px;padding:8px 6px;border-radius:10px;
-  border:1px solid var(--edge);background:var(--shared);font-size:13px;
+  background:var(--shared);font-size:13px;
 }
-#eb-tally .total-side[data-leading] {border-color:var(--action);background:color-mix(in srgb,var(--action) 10%,var(--shared))}
-#eb-tally .result-standing[data-game-over] .total-side[data-leading] {border-color:var(--gold);color:var(--success)}
 #eb-tally .total-figure {font-size:clamp(24px,5cqw,42px);font-weight:750;line-height:1.1}
 #eb-tally .total-figure strong {font-variant-numeric:tabular-nums}
 #eb-tally .total-figure small {margin-left:3px;font-size:13px}
@@ -327,18 +312,22 @@ html.eb-fitted body {padding-block:8px}
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,6.25fr);
   align-items:center;padding:clamp(12px,2cqw,22px) clamp(12px,3cqw,32px);min-width:0;
 }
-#eb-tally .seat {display:grid;align-content:center;gap:3px;padding-right:7px;min-width:0}
+#eb-tally .seat {
+  display:grid;grid-template-columns:clamp(16px,2cqw,22px) minmax(0,1fr);
+  align-content:start;gap:3px 4px;padding-right:7px;min-width:0;
+}
 #eb-tally .seat strong {
-  width:max-content;max-width:100%;padding-block:4px;
+  grid-area:1/2;width:max-content;max-width:100%;padding-block:4px;
   color:var(--seat-ink);
   font-size:clamp(15px,2.1cqw,23px);font-weight:700;line-height:1.2;white-space:nowrap;
 }
 #eb-tally .seat small {font-size:clamp(11px,1.36cqw,14px);color:var(--muted);overflow-wrap:anywhere}
 #eb-tally .seat small:empty {display:none}
 #eb-tally .turn-tag {
-  display:none;justify-self:start;padding:2px 6px;border-radius:2px;
+  display:none;grid-area:1/1/span 2;align-self:start;justify-self:start;padding:4px 1px;border-radius:2px;
+  writing-mode:vertical-rl;text-orientation:upright;
   background:var(--seat-ink);color:var(--on-action);
-  font-size:clamp(10px,1.2cqw,12px);font-weight:750;line-height:1.35;white-space:nowrap;
+  font-size:clamp(10px,1.2cqw,12px);font-weight:750;line-height:1.25;white-space:nowrap;
 }
 #eb-tally:is([data-phase="turn"],[data-phase="draw"],[data-phase="reply"]) .player .turn-tag,
 #eb-tally[data-phase="cpu"] .opponent .turn-tag {display:block}
@@ -445,8 +434,7 @@ html.eb-fitted body {padding-block:8px}
 }
 #eb-tally .board[data-dealing] .deal-stack {display:inline-grid}
 #eb-tally .board[data-dealing] :is(.hand,.market-cards,[data-ui="bonus-card"]) > :is(.card-face,.card-back) {z-index:2}
-#eb-tally .board[data-dealing] :is(.market-play,.hint-controls,.turn-tag,.tutorial-guide),
-#eb-tally .game-table:has(.board[data-dealing]) .menu-toggle {visibility:hidden}
+#eb-tally .board[data-dealing] :is(.market-play,.hint-controls,.turn-tag,.tutorial-guide) {visibility:hidden}
 #eb-tally .market-tools {
   grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1cqw,10px);min-width:0;
 }
@@ -468,50 +456,33 @@ html.eb-fitted body {padding-block:8px}
   border-radius:5px;white-space:nowrap;color:var(--muted);font-size:clamp(11px,1.45cqw,14px);font-weight:650;
 }
 #eb-tally .bonus-element strong {color:var(--ink);font:700 1.15em Georgia,serif}
-#eb-tally .hint-controls {display:grid;justify-items:center;gap:2px;color:var(--muted);text-align:center}
-#eb-tally .hint-controls small {font-size:10px;white-space:nowrap}
+#eb-tally .hint-controls {grid-area:2/2;display:grid;justify-items:start;min-width:0}
 #eb-tally .hint-toggle {
-  min-width:50px;min-height:34px;padding:0 6px;border-radius:8px;border:1px solid var(--edge);
-  background:transparent;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;touch-action:manipulation;
+  min-height:44px;max-width:100%;padding:0 6px;border-radius:6px;
+  border:1px solid var(--edge);background:var(--shared);color:var(--action);
+  font-size:clamp(12px,1.55cqw,16px);font-weight:750;white-space:nowrap;touch-action:manipulation;
 }
 #eb-tally .hint-toggle[aria-pressed="true"] {
-  border-color:var(--hint-ring);background:color-mix(in srgb,var(--hint-ring) 10%,var(--shared));color:var(--guide);
+  background:light-dark(#8D4B12,#E6B66E);color:light-dark(#FFFFFF,#301A08);
 }
-#eb-tally .card-face.hint-target:not([data-guide])::before {
-  content:"";position:absolute;inset:4px 4px auto auto;z-index:1;width:7px;height:7px;
-  border-radius:50%;background:#BC871B;pointer-events:none;
-}
-#eb-tally .card-face.hint-target[data-guide="案内"]::before {
-  content:"案内";position:absolute;inset:-9px 1px auto auto;z-index:1;padding:1px 3px;
-  border-radius:3px;background:var(--opponent);color:var(--guide);font:800 9px/1.2 system-ui,sans-serif;
+#eb-tally .hint-toggle:disabled {opacity:.55}
+#eb-tally .card-face.hint-target::before {
+  content:"";position:absolute;inset:4px 4px auto auto;z-index:1;pointer-events:none;
+  width:clamp(8px,1.13cqw,12px);height:clamp(8px,1.13cqw,12px);
+  border-radius:50%;background:light-dark(#AA5809,#FBC160);
+  box-shadow:0 0 0 2px light-dark(#FFFFFF,#233229);
 }
 #eb-tally .market .card-face {width:100%}
-#eb-tally .actions,#eb-tally .ebs-reveal-controls,#eb-tally .menu-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(5px,.8cqw,10px)}
+#eb-tally .actions,#eb-tally .ebs-reveal-controls {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(5px,.8cqw,10px)}
 #eb-tally .act,#eb-tally .alt,#eb-tally .ebq-act,#eb-tally .ebq-link {
   min-height:44px; padding:6px clamp(9px,1.4cqw,17px);border-radius:8px;border:1px solid var(--action);
   color:var(--action);background:var(--shared);font-weight:650;font-size:clamp(13px,1.65cqw,18px);white-space:nowrap;
 }
 #eb-tally .act,#eb-tally .ebq-act {background:var(--action);color:var(--on-action);box-shadow:0 2px 2px var(--shade)}
 #eb-tally .act:disabled,#eb-tally .alt:disabled {opacity:.48;box-shadow:none}
-#eb-tally .board :is(.act,.alt,.hint-toggle) {border:0;border-radius:2px;box-shadow:none}
-#eb-tally .board :is(.alt,.hint-toggle:not([aria-pressed="true"])) {background:color-mix(in srgb,var(--action) 10%,var(--shared))}
+#eb-tally .board :is(.act,.alt) {border:0;border-radius:2px;box-shadow:none}
+#eb-tally .board .alt {background:color-mix(in srgb,var(--action) 10%,var(--shared))}
 #eb-tally .middle .empty {min-height:36px;display:grid;align-items:center}
-#eb-tally .menu-toggle {position:absolute;right:9px;top:7px;z-index:4;border:0;border-radius:8px;color:var(--muted);background:transparent;min-width:37px;height:35px;font-size:21px;line-height:1}
-#eb-tally .menu-toggle[aria-expanded=true] {background:var(--ink);color:var(--felt)}
-#eb-tally .menu {position:absolute;z-index:3;top:44px;right:8px;width:min(calc(100% - 16px),380px);padding:16px;border:1px solid var(--edge);border-radius:12px;background:light-dark(#f5f7ee,#263a32);box-shadow:0 5px 22px var(--shade);font-size:13px;
-  max-height:max(45px,calc(var(--visible-table-height,100dvh) - 52px));overflow:auto;overscroll-behavior:contain;
-}
-#eb-tally .menu-actions {justify-content:flex-start;gap:5px;margin-bottom:8px}
-#eb-tally .menu .alt,#eb-tally .menu .act {font-size:13px;min-height:34px;padding:5px 9px}
-#eb-tally .menu h3 {font-size:14px;margin:0 0 8px}
-#eb-tally .menu details,#eb-tally .menu p {margin-top:6px}
-#eb-tally .menu input[type="search"] {
-  width:100%;padding:6px 8px;margin:5px 0;font:inherit;color:inherit;
-  border-radius:5px;border:1px solid var(--edge);background:var(--shared);
-}
-#eb-tally .role-list {max-height:12em;overflow-y:auto}
-#eb-tally .hand-role-list {display:grid;gap:4px;max-height:12em;overflow-y:auto;padding:4px 2px}
-#eb-tally .hand-role-list button {white-space:normal;text-align:left}
 #eb-tally .ebs-rolepaper .ebs-formula {max-width:100%;text-align:center;overflow-wrap:anywhere}
 #eb-tally summary {cursor:inherit;touch-action:manipulation}
 #eb-tally .outcome {padding:clamp(14px,3cqw,32px);min-height:320px}
@@ -621,7 +592,7 @@ html.eb-fitted body {padding-block:8px}
 #eb-tally .drag-source {opacity:.42}
 #eb-tally .drag-ghost {position:absolute!important;pointer-events:none!important;z-index:8;opacity:.92;transform:rotate(-4deg);box-shadow:0 8px 13px var(--shade)}
 @container(max-width:700px) {
-  #eb-tally .outer-inner {grid-template-columns:minmax(73px,.85fr) minmax(0,4.45fr);padding-inline:12px}
+  #eb-tally .outer-inner {grid-template-columns:minmax(78px,.85fr) minmax(0,4.45fr);padding-inline:12px}
 }
 @container(max-width:620px) {
   #eb-tally .game-table {--material-columns:5;--material-rows:2;--river-columns:3;--mat-card:clamp(36px,9.6cqw,52px)}
@@ -632,7 +603,7 @@ html.eb-fitted body {padding-block:8px}
 }
 @container(max-width:510px) {
   #eb-tally .game-table {border-radius:12px;--hand-card:clamp(44px,11cqw,51px);--hand-columns:4;--hand-rows:2;--market-card:clamp(45px,11cqw,54px);--gap:3px;--element-size:clamp(23px,6.1cqw,30px)}
-  #eb-tally .outer-inner {grid-template-columns:59px minmax(0,1fr);gap:4px;padding:11px 9px}
+  #eb-tally .outer-inner {grid-template-columns:70px minmax(0,1fr);gap:4px;padding:11px 9px}
   #eb-tally .seat {padding-right:0}
   #eb-tally .seat strong {font-size:14px} #eb-tally .seat small {font-size:11px}
   #eb-tally .value {font-size:12px} #eb-tally .value small {font-size:11px}
@@ -648,16 +619,16 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .actions {gap:5px}
   #eb-tally .actions button {min-height:44px;padding:5px 7px;font-size:12px}
   #eb-tally .actions button[data-key="lock"] {max-width:100%;white-space:normal}
-  #eb-tally .menu-toggle {height:44px;min-width:44px;top:0;right:1px}
 }
 @container(max-width:375px) {
   #eb-tally .actions {flex-direction:column;gap:3px}
   #eb-tally .actions button {min-width:72px}
-  #eb-tally .outer-inner {grid-template-columns:57px minmax(0,1fr)}
 }
 @media(pointer:coarse) {
-  #eb-tally .hint-toggle {min-width:44px;min-height:44px}
-  #eb-tally .actions button,#eb-tally .menu button {min-height:44px}
+  #eb-tally .actions button {min-height:44px}
+}
+#eb-tally[data-no-effects] *,#eb-tally[data-no-effects] *::before,#eb-tally[data-no-effects] *::after {
+  animation-duration:.01ms!important;transition-duration:.01ms!important;
 }
 @media(prefers-reduced-motion:reduce) {
   #eb-tally *,#eb-tally *::before,#eb-tally *::after {animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -779,17 +750,7 @@ html.eb-fitted body {padding-block:8px}
     }
     #eb-tally .ebs-roleback::before {content:"";position:absolute;inset:5px;border:1px solid var(--ebc-back-mark);border-radius:3px}
     #eb-tally .ebs-roleback::after {content:"";width:28px;height:28px;border:2px double var(--ebc-back-mark);transform:rotate(45deg)}
-    #eb-tally .ebs-structure {position:relative;width:min(100%,160px);aspect-ratio:2/1}
-    #eb-tally .ebs-structure svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    #eb-tally .ebs-bond {stroke:var(--ebc-accent);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .12s}
-    #eb-tally .ebs-settled .ebs-bond {opacity:.82}
-    #eb-tally .ebs-atom {position:absolute;transform:translate(-50%,-50%);width:16%;max-width:24px}
-    #eb-tally .ebs-atom .card-face {width:100%}
-    #eb-tally .ebs-cpu-atoms {min-height:46px;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
-    #eb-tally .ebs-cpu-atoms .card-face {width:clamp(15px,2.4cqw,24px)}
-    #eb-tally :is(.ebs-atom,.ebs-cpu-atoms) .card-face {
-      --element-size:clamp(9px,1.4cqw,14px);border-width:1px;box-shadow:none;
-    }
+    #eb-tally .ebs-model {display:grid;place-items:center;width:min(100%,160px)}
     #eb-tally .ebs-formula {font-size:clamp(23px,4.2cqw,35px);line-height:1.15;font-weight:650}
     #eb-tally .ebs-rolename {font-size:clamp(11px,2cqw,14px);text-align:center;margin-top:3px}
     #eb-tally .ebs-score {display:flex;gap:4px;align-items:baseline;min-height:32px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -807,17 +768,17 @@ html.eb-fitted body {padding-block:8px}
 
 #eb-tally .tutorial-guide {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;
-  padding:8px clamp(10px,3cqw,25px);background:var(--opponent);border-block:1px solid var(--edge);
+  padding:6px clamp(10px,3cqw,25px);background:color-mix(in srgb,var(--guide) 10%,var(--shared));
+  border-inline-start:4px solid var(--guide);
 }
-#eb-tally .tutorial-guide strong {font-size:13px}
-#eb-tally .tutorial-guide p {grid-column:1/-1;font-size:14px}
-#eb-tally .tutorial-guide .alt {min-height:44px;font-size:12px;padding:4px 8px}
+#eb-tally .tutorial-guide strong {color:var(--guide);font-size:clamp(12px,1.55cqw,16px)}
+#eb-tally .tutorial-guide p {grid-column:1/-1;font-size:clamp(12px,1.6cqw,16px);font-weight:700}
+#eb-tally .tutorial-guide .alt {min-height:34px;font-size:12px;padding:4px 8px}
 #eb-tally .tutorial-result {max-width:550px;margin:8px auto 0;text-align:center;color:var(--muted);font-size:13px}
-#eb-tally .hint-target:not(.card-face) {
-  box-shadow:0 0 0 2px var(--guide);
-}
-#eb-tally .mat.hint-target:not(.drop-over) {
-  outline:2px solid var(--guide);outline-offset:-3px;box-shadow:none;
+#eb-tally [data-guide="action"] {outline:3px solid var(--guide);outline-offset:2px;z-index:1}
+#eb-tally [data-guide="destination"]:not(.drop-over) {
+  outline:2px dashed var(--guide);outline-offset:-3px;
+  background:color-mix(in srgb,var(--guide) 8%,var(--zone-surface));
 }
 #eb-tally .element-number {
   position:absolute;top:6%;left:10%;
@@ -828,30 +789,18 @@ html.eb-fitted body {padding-block:8px}
   font-size:clamp(7px,17cqw,12px);line-height:1.08;font-weight:750;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
 }
-#eb-tally .practice-stage .card-face[data-staged] {outline:1px solid var(--staged-ring);outline-offset:0}
-#eb-tally .card-face.hint-target[data-guide="案内"] {outline:2px solid var(--hint-ring);outline-offset:0;z-index:1}
-#eb-tally .result-cards {
-  --hand-card:clamp(30px,6.3cqw,46px);--element-size:clamp(15px,2.5cqw,26px);
-  display:flex;justify-content:center;align-items:flex-start;align-content:start;flex-wrap:wrap;gap:5px 4px;width:100%;
-}
-#eb-tally .result-cards .card-face {
-  height:calc(var(--hand-card) * 4 / 3);border-width:2px;
-  box-shadow:0 2px 0 color-mix(in srgb,var(--element-accent) 30%,transparent),0 3px 5px #172D5526;
-}
-#eb-tally :is(.river,.bonus-element,.result-cards,.ebs-atom,.ebs-cpu-atoms) .card-face :is(.element-number,.element-name) {display:none}
-#eb-tally :is(.river,.bonus-element,.result-cards,.ebs-atom,.ebs-cpu-atoms) .card-face .medallion {transform:none}
+#eb-tally :is(.river,.bonus-element) .card-face :is(.element-number,.element-name) {display:none}
+#eb-tally :is(.river,.bonus-element) .card-face .medallion {transform:none}
 @container eb-element-card (max-width:44px) {
   #eb-tally .card-face :is(.element-number,.element-name) {display:none}
   #eb-tally .card-face .medallion {transform:none}
 }
 #eb-tally .result-card-link {min-height:40px;padding:4px;color:var(--action);font-size:13px}
 #eb-tally .outcome {position:relative}
-#eb-tally .ebs-duel .ebs-score[data-winner] {border:1px solid var(--gold);border-radius:10px}
 #eb-tally .round-winning-mark {color:var(--success)}
 #eb-tally .result-title[data-success] {color:var(--success)}
 #eb-tally .total-side {position:relative}
 #eb-tally .outcome .total-side[data-victory] {
-  border-color:var(--gold);
   background:radial-gradient(ellipse,light-dark(#FFF1CA,#745224),var(--score-surface) 76%);
 }
 #eb-tally .victory-particles {position:absolute;z-index:2;inset:0;pointer-events:none;color:var(--gold)}
@@ -865,7 +814,7 @@ html.eb-fitted body {padding-block:8px}
 }
 #eb-tally .match-bar {
   display:grid;grid-template-columns:minmax(76px,.58fr) minmax(0,2fr);align-items:stretch;gap:clamp(6px,1.6cqw,18px);
-  background:var(--felt);padding:clamp(8px,1.4cqw,15px) clamp(47px,5.6cqw,60px) clamp(8px,1.4cqw,15px) clamp(8px,1.9cqw,20px);
+  background:var(--felt);padding:clamp(8px,1.4cqw,15px) clamp(8px,1.9cqw,20px);
 }
 #eb-tally .round-indicator {
   display:grid;justify-content:center;align-content:center;justify-items:center;gap:2px;
@@ -902,15 +851,15 @@ html.eb-fitted body {padding-block:8px}
 }
 #eb-tally .match-totals,#eb-tally .outcome .ebs-duel .ebs-duelists {gap:var(--result-gap)}
 #eb-tally .outcome .total-side {
-  background:var(--score-surface);color:var(--score-ink);border-color:var(--edge);
+  background:var(--score-surface);color:var(--score-ink);
 }
-#eb-tally .outcome .total-side[data-leading] {border-color:var(--score-ink)}
-#eb-tally .outcome .result-standing[data-game-over] .total-side[data-leading] {border-color:var(--gold);color:var(--success)}
+#eb-tally .outcome .total-side[data-leading]:not([data-victory]) {background:color-mix(in srgb,var(--score-ink) 10%,var(--score-surface))}
+#eb-tally .outcome .result-standing[data-game-over] .total-side[data-leading] {color:var(--success)}
 #eb-tally .ebs-show .ebs-player {--side-surface:var(--own-panel);--side-label:light-dark(#315741,#CBDFC0)}
 #eb-tally .ebs-show .ebs-opponent {--side-surface:var(--enemy-panel);--side-label:light-dark(#86543A,#F0C6AC)}
 @supports (grid-template-rows:subgrid) {
   #eb-tally .outcome .ebs-duel .ebs-duelists {row-gap:7px}
-  #eb-tally .outcome .ebs-duel .ebs-duelist {grid-row:span 5;grid-template-rows:subgrid}
+  #eb-tally .outcome .ebs-duel .ebs-duelist {grid-row:span 4;grid-template-rows:subgrid}
 }
 @container(max-width:510px) {
   #eb-tally .market-tools {flex-direction:column;gap:5px}
@@ -918,17 +867,22 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .deal-stack {left:15%;top:43%}
   #eb-tally .board-score {gap:0 2px}
   #eb-tally .board-score strong {font-size:clamp(19px,5.7cqw,29px)}
+  #eb-tally .game-table {--hand-card:clamp(42px,10.8cqw,48px);--mat-card:clamp(30px,9cqw,42px)}
+  #eb-tally .mat {padding-block:5px}
+  #eb-tally .middle {grid-template-rows:minmax(73px,auto) auto;padding-block:4px}
 }
   @media(max-height:1000px) {
   #eb-tally .game-table:has(.home:not([hidden])) {margin-top:clamp(0px,calc((100vh - 720px) * .14),36px)}
-  #eb-tally .board .outer-inner {padding-block:clamp(6px,1.1vh,13px)}
+  #eb-tally .board .outer-inner {padding-block:clamp(5px,1.1vh,13px)}
   #eb-tally .board .inner-layout {padding-block:clamp(4px,.85vh,9px)}
   #eb-tally .board .market {padding-block:4px 13px}
 }
+@container(max-width:510px) {
+  #eb-tally .board .outer-inner {padding-block:6px}
+  #eb-tally .board .inner-layout {padding-block:4px}
+}
 </style>
   <div class="game-table" data-ui="table">
-    <button class="menu-toggle cursor-interaction" type="button" data-ui="more" aria-expanded="false" aria-controls="eb-tally-menu" aria-label="対戦メニューを開く" hidden>⋯</button>
-    <aside class="menu" id="eb-tally-menu" data-ui="menu" aria-label="対戦メニュー" hidden></aside>
     <dialog class="panel-dialog dictionary-dialog" data-ui="dictionary" data-page="list" aria-labelledby="eb-dictionary-title">
       <header>
         <div class="dictionary-nav">
@@ -966,73 +920,86 @@ html.eb-fitted body {padding-block:8px}
     </dialog>
     <dialog class="panel-dialog home-dialog" data-ui="home-settings" aria-labelledby="eb-home-settings-title">
       <header><h2 id="eb-home-settings-title">設定</h2><button type="button" data-ui="settings-close" aria-label="設定を閉じる">×</button></header>
-      <div class="cpu-settings" role="group" aria-label="ひとりで対戦の設定">
-        <label>CPUの強さ
-          <select data-ui="cpu-level">
-            <option value="beginner">初級</option>
-            <option value="standard" selected>標準</option>
-            <option value="advanced">上級</option>
-          </select>
-        </label>
-        <label><input type="checkbox" data-ui="cpu-learning" checked>プレイヤーの行動を学習</label>
-      </div>
+      <section class="settings-section" aria-labelledby="eb-settings-cpu">
+        <h3 id="eb-settings-cpu">ひとりで対戦</h3>
+        <div class="cpu-settings">
+          <label>CPUの強さ
+            <select data-ui="cpu-level">
+              <option value="beginner">初級</option>
+              <option value="standard" selected>標準</option>
+              <option value="advanced">上級</option>
+            </select>
+          </label>
+          <p class="settings-note" data-ui="cpu-level-note"></p>
+          <label><input type="checkbox" data-ui="cpu-learning" checked>自分の選び方をCPUに学習させる</label>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="eb-settings-effects">
+        <h3 id="eb-settings-effects">音と演出</h3>
+        <div class="cpu-settings">
+          <div class="settings-row">
+            <label for="eb-sound-volume">効果音量</label>
+            <input type="range" min="0" max="100" step="1" value="65" id="eb-sound-volume" data-ui="sound-volume">
+            <output for="eb-sound-volume" data-ui="sound-volume-value">65%</output>
+          </div>
+          <div class="settings-row">
+            <label><input type="checkbox" data-ui="game-effects" checked>配札・得点発表・勝利の演出</label>
+            <button type="button" class="alt" data-ui="sound-home" aria-pressed="true">音 オン</button>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" aria-label="チュートリアル">
+        <button type="button" class="alt" data-ui="tutorial-settings" disabled>チュートリアルを遊ぶ</button>
+      </section>
     </dialog>
     <dialog class="panel-dialog home-dialog" data-ui="home-history" aria-labelledby="eb-home-history-title">
-      <header><h2 id="eb-home-history-title">学習の記録</h2><button type="button" data-ui="history-close" aria-label="学習の記録を閉じる">×</button></header>
-      <div class="cpu-history">
+      <header><h2 id="eb-home-history-title">対戦・学習の記録</h2><button type="button" data-ui="history-close" aria-label="記録を閉じる">×</button></header>
+      <dl class="history-grid">
+        <div><dt>対戦数</dt><dd data-ui="history-count">0</dd></div>
+        <div><dt>最高合計点</dt><dd data-ui="history-best">—</dd></div>
+        <div><dt>作った物質</dt><dd data-ui="history-discoveries">0</dd></div>
+      </dl>
+      <section class="history-section" aria-labelledby="eb-history-matches">
+        <h3 id="eb-history-matches">最近の対戦</h3>
+        <p class="history-summary" data-ui="history-win-loss" hidden></p>
+        <p class="history-empty" data-ui="history-empty">1ゲームを最後まで遊ぶと、ここに結果が残る。</p>
+        <table data-ui="history-recent" aria-label="最近の対戦結果" hidden>
+          <thead><tr><th scope="col">日付</th><th scope="col">対戦</th><th scope="col">結果</th><th scope="col">合計点</th></tr></thead>
+          <tbody data-ui="history-rows"></tbody>
+        </table>
+      </section>
+      <section class="history-section" aria-labelledby="eb-history-cpu">
+        <h3 id="eb-history-cpu">CPUが学習した行動</h3>
         <table aria-label="行動の学習記録">
-          <thead><tr><th scope="col">学習する行動</th><th scope="col">学習に使う記録</th><th scope="col">事前予測の的中</th></tr></thead>
+          <thead><tr><th scope="col">行動</th><th scope="col">学習した回数</th><th scope="col">予測の的中</th></tr></thead>
           <tbody>
-            <tr><th scope="row">精製するか、交換するか</th><td data-ui="cpu-count-refine">0件</td><td data-ui="cpu-hit-refine">—</td></tr>
+            <tr><th scope="row">精製か交換か</th><td data-ui="cpu-count-refine">0件</td><td data-ui="cpu-hit-refine">—</td></tr>
             <tr><th scope="row">どの札を取るか</th><td data-ui="cpu-count-take">0件</td><td data-ui="cpu-hit-take">—</td></tr>
           </tbody>
         </table>
-        <p>直近30件で、選択を学習する前の予測が当たった回数。</p>
-      </div>
-    </dialog>
-    <dialog class="panel-dialog home-dialog" data-ui="home-rules" aria-labelledby="eb-home-rules-title">
-      <header><h2 id="eb-home-rules-title">遊び方</h2><button type="button" data-ui="rules-close" aria-label="遊び方を閉じる">×</button></header>
-      <div class="home-rules-content" data-ui="rules-content"></div>
+        <p class="settings-note">的中は直近30件。CPUが選択を学ぶ前の予測を集計。</p>
+      </section>
     </dialog>
     <section class="home" data-ui="home" aria-labelledby="eb-home-title">
-      <header class="home-top">
-        <div class="home-wordmark"><span aria-hidden="true">EB</span> ELEMENT BATTLE</div>
-        <div class="home-tools">
-          <button type="button" class="home-icon" data-ui="sound-home" aria-label="音を消す" aria-pressed="true">♪</button>
-          <button type="button" class="home-icon" data-ui="settings-home" aria-label="設定">⚙</button>
-        </div>
-      </header>
       <div class="home-hero">
-        <div class="home-copy">
-          <p class="home-kicker">元素を集める、ひらめき対戦ゲーム</p>
-          <h1 id="eb-home-title" aria-label="エレメント・バトル">
-            <span class="brand-line" data-logo="エレメント">エレメント</span>
-            <span class="brand-line brand-gold" data-logo="・バトル">・バトル</span>
-          </h1>
-          <p class="home-intro">手札の元素を組み合わせて、物質をつくろう。<br>知っているほど、作戦が広がる。</p>
+        <h1 id="eb-home-title">エレメント<span>・バトル</span></h1>
+        <div class="mode-actions" role="group" aria-label="チュートリアルと対戦モード">
+          <button type="button" class="alt tutorial-start" data-ui="tutorial-home" hidden>水を作ってみる <small>約30秒</small></button>
+          <button type="button" class="act" data-ui="cpu-home" disabled>ひとりで対戦</button>
+          <button type="button" class="alt" data-ui="lobby-home" disabled>友達と対戦</button>
         </div>
-        <div class="home-preview" role="group" aria-label="水素、水素、酸素から水を作る">
-          <p class="sample-question">H と O を組み合わせると？</p>
-          <div class="specimen-cards sample-elements" data-ui="water-sample"></div>
-          <div class="sample-result">
-            <span aria-hidden="true">＝</span>
-            <span class="water-drop" aria-hidden="true"></span>
-            <div><strong>H₂O</strong><span>水ができる！</span></div>
+        <div class="home-preview" role="img" aria-label="水素 H が2枚と酸素 O が1枚で、水 H₂O">
+          <div class="home-recipe" data-ui="card-sample" aria-hidden="true"></div>
+          <div class="home-water" aria-hidden="true">
+            <span class="water-equals">＝</span><span class="water-drop"></span>
+            <strong>H₂O</strong><span class="water-caption">水</span>
           </div>
-        </div>
-        <div class="home-start">
-          <button type="button" class="act home-primary" data-ui="water-home">水を作ってみる <small>約30秒</small></button>
-          <div class="mode-actions" role="group" aria-label="対戦モード">
-            <button type="button" class="alt" data-ui="cpu-home" disabled>ひとりで対戦</button>
-            <button type="button" class="alt" data-ui="lobby-home" disabled>友達と対戦</button>
-          </div>
-          <p class="home-tip">初めてなら、まずは「水を作ってみる」がおすすめ</p>
         </div>
       </div>
-      <nav class="home-links" aria-label="ゲーム情報">
+      <nav class="home-links" aria-label="図鑑と設定">
         <button type="button" data-ui="dictionary-home">物質図鑑</button>
-        <button type="button" data-ui="rules-home">遊び方</button>
-        <button type="button" data-ui="history-home">学習の記録</button>
+        <button type="button" data-ui="settings-home">設定</button>
+        <button type="button" data-ui="history-home">対戦・学習の記録</button>
       </nav>
       <div class="setup" data-ui="setup">
         <p data-ui="load-status" role="status">役データを読み込み中…</p>
@@ -1043,29 +1010,6 @@ html.eb-fitted body {padding-block:8px}
         </div>
       </div>
     </section>
-    <section class="water-practice" data-ui="water-practice" aria-labelledby="eb-water-title" hidden>
-      <h2 id="eb-water-title">水を作ってみる</h2>
-      <div class="practice-board" data-ui="water-board">
-        <p>水素を2枚、酸素を1枚、材料欄に置こう。</p>
-        <span id="eb-water-materials" class="zone-name">材料</span>
-        <div class="specimen-cards practice-stage" data-ui="water-stage" role="group" aria-labelledby="eb-water-materials"></div>
-        <p class="practice-progress" data-ui="water-progress" role="status"></p>
-        <div class="specimen-cards practice-hand" data-ui="water-hand" role="group" aria-label="水を作るための手札"></div>
-        <div class="actions">
-          <button type="button" class="act" data-ui="water-refine" disabled>精製する</button>
-        </div>
-      </div>
-      <div class="water-success" data-ui="water-success" hidden>
-        <div class="water-drop" aria-hidden="true"></div>
-        <div class="water-ripple" aria-hidden="true"></div>
-        <h3 role="status">水ができた！ H₂O</h3>
-        <div class="actions">
-          <button type="button" class="act" data-ui="water-challenge" disabled>初級CPUに挑戦</button>
-          <button type="button" class="alt" data-ui="water-dictionary">図鑑で水を見る</button>
-        </div>
-      </div>
-      <button type="button" class="alt" data-ui="water-close">ホームへ</button>
-    </section>
     <section class="board" data-ui="board" aria-label="対戦卓" tabindex="-1" hidden>
       <header class="match-bar" data-ui="match-bar">
         <div class="round-indicator"><span>ラウンド</span><strong data-ui="round-number"></strong></div>
@@ -1074,13 +1018,18 @@ html.eb-fitted body {padding-block:8px}
           <div class="board-score score-enemy" data-ui="board-enemy-side"><span>相手</span><strong data-ui="board-enemy-total"></strong><small>点</small></div>
         </div>
       </header>
+      <aside class="tutorial-guide" data-ui="tutorial-guide" aria-label="チュートリアル" hidden>
+        <strong data-ui="tutorial-step"></strong>
+        <button type="button" class="alt" data-ui="tutorial-close">スキップ</button>
+        <p data-ui="tutorial-instruction" role="status"></p>
+      </aside>
       <section class="side opponent" aria-labelledby="eb-tally-opponent">
         <div class="band outer"><div class="outer-inner">
           <div class="seat">
-            <strong id="eb-tally-opponent">相手</strong>
             <span class="turn-tag" aria-hidden="true">手番</span>
+            <strong id="eb-tally-opponent">相手</strong>
           </div>
-          <div class="hand" data-ui="cpu-hand" role="img" aria-label="相手の裏向きの手札"></div>
+          <div class="hand" data-ui="cpu-hand" role="group" aria-label="相手の手札"></div>
         </div></div>
         <div class="band inner"><div class="inner-layout">
           <div class="mat" data-ui="cpu-mat">
@@ -1093,10 +1042,6 @@ html.eb-fitted body {padding-block:8px}
       <section class="middle" aria-label="共通の場">
         <div class="market-tools">
           <div class="bonus-element"><span>ボーナス元素</span><div data-ui="bonus-card"></div></div>
-          <div class="hint-controls" data-ui="hint-controls">
-            <button type="button" class="hint-toggle cursor-interaction" data-key="hint" data-ui="hint"
-              aria-pressed="false">ヒント</button>
-          </div>
         </div>
         <div class="market" role="group" data-ui="market-zone" aria-label="公開札">
           <span class="market-heading" aria-hidden="true">公開札</span>
@@ -1109,11 +1054,6 @@ html.eb-fitted body {padding-block:8px}
         <span class="card-back deal-stack" data-ui="deal-stack" aria-hidden="true"></span>
       </section>
       <span class="screen-reader-text" data-ui="turn-status" role="status"></span>
-      <aside class="tutorial-guide" data-ui="tutorial-guide" aria-label="初回案内" hidden>
-        <strong>初回案内</strong>
-        <button type="button" class="alt" data-ui="tutorial-close">スキップ</button>
-        <p data-ui="tutorial-instruction" role="status"></p>
-      </aside>
       <section class="side player" aria-labelledby="eb-tally-player">
         <div class="band inner"><div class="inner-layout">
           <div class="mat" data-drop="stage" data-ui="my-mat">
@@ -1124,8 +1064,12 @@ html.eb-fitted body {padding-block:8px}
         </div></div>
         <div class="band outer" data-drop="hand"><div class="outer-inner">
           <div class="seat">
-            <strong id="eb-tally-player">あなた</strong>
             <span class="turn-tag" aria-hidden="true">手番</span>
+            <strong id="eb-tally-player">あなた</strong>
+            <div class="hint-controls" data-ui="hint-controls">
+              <button type="button" class="hint-toggle cursor-interaction" data-key="hint" data-ui="hint"
+                aria-pressed="false">ヒント</button>
+            </div>
           </div>
           <div class="hand" data-ui="hand" role="group" aria-label="あなたの手札"></div>
         </div></div>
@@ -1133,7 +1077,7 @@ html.eb-fitted body {padding-block:8px}
     </section>
     <span class="screen-reader-text" data-ui="deal-status" role="status"></span>
     <section class="outcome" data-ui="outcome" aria-label="対戦結果" hidden>
-      <h2 class="result-title" data-ui="result-title" aria-live="polite"></h2>
+      <h2 class="result-title" data-ui="result-title" aria-live="polite" tabindex="-1"></h2>
       <div class="victory-particles" data-ui="victory-particles" hidden aria-hidden="true"></div>
       <div class="result-standing" data-ui="result-standing" hidden>
         <span class="total-label" data-ui="total-label">合計</span>
@@ -1155,10 +1099,9 @@ html.eb-fitted body {padding-block:8px}
           <div class="ebs-duelist ebs-player">
             <span class="ebs-who">あなた</span>
             <div class="ebs-rolecase"><div class="ebs-rolepaper">
-              <div data-ui="formation" class="ebs-structure" aria-hidden="true"></div>
+              <div data-ui="formation" class="ebs-model" aria-hidden="true"></div>
               <button type="button" data-ui="own-formula" data-key="entry-0" class="ebs-formula cursor-interaction" disabled></button><span data-ui="own-name" class="ebs-rolename"></span>
             </div></div>
-            <div class="result-cards" data-ui="own-result-cards" aria-label="あなたの元素カード"></div>
             <div class="ebs-score" data-ui="own-score"><strong data-ui="own-value"></strong><span>点</span><span class="score-chip" data-ui="own-factor" hidden></span></div>
             <ol class="score-reasons" data-ui="own-reasons" aria-label="あなたの得点の内訳"></ol>
           </div>
@@ -1167,11 +1110,10 @@ html.eb-fitted body {padding-block:8px}
             <div class="ebs-rolecase"><div class="ebs-roleflip" data-ui="flip">
               <div class="ebs-roleback" data-ui="back" role="img" aria-label="相手の役は伏せ札"></div>
               <div class="ebs-rolepaper" data-ui="cpu-front" aria-hidden="true">
-                <div class="ebs-cpu-atoms" data-ui="cpu-atoms" aria-hidden="true"></div>
+                <div class="ebs-model" data-ui="cpu-atoms" aria-hidden="true"></div>
                 <button type="button" class="ebs-formula cursor-interaction" data-ui="cpu-formula" data-key="entry-1" disabled></button><span class="ebs-rolename" data-ui="cpu-role-name"></span>
               </div>
             </div></div>
-            <div class="result-cards" data-ui="enemy-result-cards" aria-label="相手の元素カード"></div>
             <div class="ebs-score" data-ui="enemy-score"><strong data-ui="enemy-value">…</strong><span data-ui="enemy-unit" hidden>点</span><span class="score-chip" data-ui="enemy-factor" hidden></span></div>
             <ol class="score-reasons" data-ui="enemy-reasons" aria-label="相手の得点の内訳"></ol>
           </div>
@@ -1221,21 +1163,20 @@ html.eb-fitted body {padding-block:8px}
     [['H','C','N','O','F','P','S','Cl','I'],'#0862C8','#E4EFFF'], // 反応性非金属
     [['He','Ne','Ar'],'#A82D60','#FFE7ED'] // 貴ガス
   ].flatMap(([symbols,accent,paper,metal=false])=>symbols.map(symbol=>[symbol,{accent,paper,metal}])));
-  const waterElements=['H','H','O'];
-  const waterMarks=new Set();
-  let waterOrder=[...waterElements.keys()];
-  let waterPhase='selecting', soloOptionsOverride=null;
   const tutorialLayout={
-    hand:['Na','He','O','C','B','Si','N','Ne'],
-    cpu:['K','Cl','Li','F','Be','Mg','Ar','S'],
-    field:['Cl','H','P'],stock:['O','Al'],bonusElement:'Na',
-    cut:1,take:0,materials:[0,1]
+    hand:['H','He','O','C','B','Si','I','Ne'],
+    cpu:['N','N','Li','F','Be','Mg','Ar','S'],
+    field:['H','Cl','P'],stock:['O','Al'],bonusElement:'O',
+    cut:1,take:0,materials:[0,1,2]
   };
   const pending=new Set(), flying=new Set(), voices=new Map();
-  const soundStorageKey='element-battle:sound', soundLevel=.65;
-  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const soundStorageKey='element-battle:sound', presentationKey='element-battle:presentation';
+  const presentation=readCpuStorage(presentationKey);
+  let volume=Number.isInteger(presentation?.volume)?Math.max(0,Math.min(100,presentation.volume)):65;
+  let gameEffects=presentation?.effects!==false;
+  const reduced=()=>!gameEffects||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let game,nextStarter='you',frame=0,audio=null,master=null,sound=readCpuStorage(soundStorageKey)!==false;
-  let suspendedSolo=null, tableScale=1;
+  let tableScale=1;
 
   function fitTable() {
     const height=ui.table.offsetHeight;
@@ -1245,7 +1186,6 @@ html.eb-fitted body {padding-block:8px}
     const available=Math.max(1,viewport-top-8);
     tableScale=Math.min(1,available/height);
     ui.table.style.setProperty('--table-scale',tableScale);
-    ui.table.style.setProperty('--visible-table-height',available/tableScale+'px');
     ui.table.toggleAttribute('data-scaled',tableScale<1);
     const offset=top-root.getBoundingClientRect().top;
     root.style.height=tableScale<1?offset+height*tableScale+'px':'';
@@ -1297,7 +1237,7 @@ html.eb-fitted body {padding-block:8px}
       if (!audio) {
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
-        audio=new Audio(); master=audio.createGain(); master.gain.value=soundLevel; master.connect(audio.destination);
+        audio=new Audio(); master=audio.createGain(); master.gain.value=volume/100; master.connect(audio.destination);
       }
       if (audio.state==='suspended') audio.resume().catch(() => {});
     } catch {}
@@ -1330,7 +1270,6 @@ html.eb-fitted body {padding-block:8px}
     cut:[[0,69,50,.05,'triangle',64]],
     'take-field':[[0,74,50,.05,'triangle'],[60,81,85,.06,'sine']],
     declare:[[0,59,75,.06,'triangle'],[70,66,100,.07,'triangle']],
-    water:[[0,74,70,.07,'sine'],[85,78,80,.08,'sine'],[190,83,160,.10,'sine'],[190,83,140,.035,'triangle']],
     'guide-complete':[[0,66,80,.07,'sine'],[95,74,80,.08,'sine'],[220,83,180,.10,'sine']],
     'round-win':[[0,71,80,.075,'triangle'],[105,74,90,.085,'triangle'],[245,78,160,.105,'triangle']],
     'game-win':[
@@ -1349,26 +1288,50 @@ html.eb-fitted body {padding-block:8px}
       note(midiFrequency(midi),delay/1000,duration/1000,gain,wave,midiFrequency(end));
     }
   }
-  function syncSoundButton(button) {
+  function syncSoundButton() {
+    const button=ui['sound-home'];
     const label=sound?'音 オン':'音 オフ';
-    if (button===ui['sound-home']) {
-      write(button,sound?'♪':'♪̸');
-      button.title=label;button.setAttribute('aria-label',label);
-    } else write(button,label);
+    write(button,label);
     button.setAttribute('aria-pressed',String(sound));
   }
   function toggleSound() {
-    const inMenu=document.activeElement?.dataset.key==='sound';
     sound=!sound;
     writeCpuStorage(soundStorageKey,sound);
     if (sound) unlock(); else stopSounds();
-    if (audio&&master) master.gain.setTargetAtTime(sound ? soundLevel : .0001,audio.currentTime,.008);
-    syncSoundButton(ui['sound-home']);
-    if (game) menu();
-    if (inMenu) elementFor('sound')?.focus({preventScroll:true});
+    applyVolume();
+    syncSoundButton();
   }
-  syncSoundButton(ui['sound-home']);
+  function applyVolume() {
+    if (audio&&master) master.gain.setTargetAtTime(sound?volume/100:0,audio.currentTime,.008);
+  }
+  function syncPresentation() {
+    ui['sound-volume'].value=String(volume);
+    ui['sound-volume'].setAttribute('aria-valuetext',volume+'%');
+    write(ui['sound-volume-value'],volume+'%');
+    ui['game-effects'].checked=gameEffects;
+    root.toggleAttribute('data-no-effects',!gameEffects);
+  }
+  function savePresentation() {
+    writeCpuStorage(presentationKey,{volume,effects:gameEffects});
+  }
+  syncSoundButton();
+  syncPresentation();
   ui['sound-home'].onclick=toggleSound;
+  ui['sound-volume'].oninput=()=>{
+    volume=Number(ui['sound-volume'].value);
+    syncPresentation();
+    applyVolume();
+  };
+  ui['sound-volume'].onchange=()=>{
+    savePresentation();
+    unlock();
+    sfx('select');
+  };
+  ui['game-effects'].onchange=()=>{
+    gameEffects=ui['game-effects'].checked;
+    syncPresentation();
+    savePresentation();
+  };
   root.addEventListener('pointerdown',unlock,{capture:true});
   root.addEventListener('keydown',unlock,{capture:true});
 
@@ -1428,8 +1391,9 @@ html.eb-fitted body {padding-block:8px}
     return exactRole(tutorialLayout.cpu.slice(0,2));
   }
   function tutorialAvailable() {
-    const {hand,field,take}=tutorialLayout;
-    return Boolean(exactRole([hand[0],field[take]])&&tutorialOpponentRole());
+    const {hand,field,cut,take,materials}=tutorialLayout;
+    const recipe=materials.map(index=>index===cut?field[take]:hand[index]);
+    return Boolean(exactRole(recipe)&&tutorialOpponentRole());
   }
   function newRound(rounds=[],starter=nextStarter,tutorial=false) {
     endGesture(false);
@@ -1447,15 +1411,14 @@ html.eb-fitted body {padding-block:8px}
     const startsHere=starter==='you';
     if (!tutorial) nextStarter=startsHere?'cpu':'you';
     game={
-      hand,handOrder:[...hand.keys()],cpu,field,stock,bonusElement,discards:[],marks:new Set(),cpuMarks:new Set(),
-      cpuOptions:tutorial?{level:'beginner',learn:false}:soloOptionsOverride??cpuOptions(),
-      rounds,roundNumber:rounds.length+1,starter,tutorial,scoreProfiles:Cpu.scoreProfiles(tutorial?null:loadDiscoveries()),
+      hand,handOrder:[...hand.keys()],cpu,field,stock,bonusElement,discards:[],marks:new Set(),cpuMarks:new Set(),cpuKnown:new Map(),
+      cpuOptions:tutorial?{level:'beginner',learn:false}:cpuOptions(),
+      rounds,roundNumber:rounds.length+1,tutorial,scoreProfiles:Cpu.scoreProfiles(tutorial?null:loadDiscoveries()),
       passed:{you:'',cpu:''},turns:{you:0,cpu:0},passStreak:0,
       phase:startsHere?'turn':'cpu',loan:null,removed:null,draw:null,claim:null,fusion:null,cpuRole:null,
-      cpuMove:'',notice:'',inspected:null,settlement:null,entry:null,info:false,hint:false,
-      log:[startsHere?'あなたが先手。':'相手が先手。']
+      notice:'',inspected:null,settlement:null,entry:null,hint:false
     };
-    ui.flip.classList.remove('ebs-open');ui.formation.classList.remove('ebs-settled');
+    ui.flip.classList.remove('ebs-open');
     ui['reveal-controls'].replaceChildren();
     showDeal(startsHere?null:()=>later(650,cpuTurn));
   }
@@ -1528,11 +1491,6 @@ html.eb-fitted body {padding-block:8px}
     });
     return selected;
   }
-  function addExchangeLog(side,discarded,received,slot,drawn) {
-    const who=side==='cpu'?'相手':'あなた';
-    game.log.push(slot==null?who+'が'+discarded+'を捨て、山札から1枚取った。':
-      who+'が'+discarded+'を捨て、公開札の'+received+'を取った。公開札に'+drawn+'が出た。');
-  }
   function canDiscard() {
     const limit=game.tutorial?1:turnLimit;
     return game.phase==='turn'&&game.turns.you<limit;
@@ -1546,7 +1504,6 @@ html.eb-fitted body {padding-block:8px}
     game.turns.you=Math.min(game.turns.you+1,turnLimit);
     game.passStreak++;
     game.loan=null;game.notice='';game.inspected=null;game.phase='cpu';
-    game.log.push('あなたがパスした。');
     if (turnsFinished()) return;
     render();later(650,cpuTurn);
   }
@@ -1573,7 +1530,6 @@ html.eb-fitted body {padding-block:8px}
       saveOpponentModel();
     }
     const i=game.removed, drawn=game.draw, received=slot==null?drawn:game.field[slot];
-    addExchangeLog('you',game.hand[i],received,slot,drawn);
     game.hand[i]=received;
     if (slot!=null) game.field[slot]=drawn;
     game.draw=null;game.removed=null;game.notice='';game.phase='cpu';
@@ -1594,8 +1550,7 @@ html.eb-fitted body {padding-block:8px}
     if (game.tutorial) {
       game.turns.cpu++;
       game.passStreak++;
-      game.log.push('相手がパスした。');
-      endCpuTurn('パス');
+      endCpuTurn();
       return;
     }
     if (!game.stock.length) {finishTurns('stock');return;}
@@ -1620,16 +1575,14 @@ html.eb-fitted body {padding-block:8px}
     if (decision.kind==='pass') {
       game.turns.cpu=Math.min(game.turns.cpu+1,turnLimit);
       game.passStreak++;
-      game.log.push('相手がパスした。');
-      endCpuTurn('パス');
+      endCpuTurn();
       return;
     }
     if (decision.kind!=='exchange') {
       const useFusion=decision.kind==='fusion';
       game.claim={owner:'cpu',kind:decision.kind};game.fusion=useFusion?game.discards.at(-1):null;
       game.cpuRole=decision.role;game.cpuMarks=roleMarks(game.cpu,decision.role,game.fusion?.symbol);
-      game.phase='reply';game.cpuMove=useFusion?'融合を宣言':'精製を宣言';
-      game.log.push('相手が'+game.cpuMove+'。');
+      game.phase='reply';
       render();focusReply();return;
     }
     const remove=decision.cut;
@@ -1637,16 +1590,16 @@ html.eb-fitted body {padding-block:8px}
     const slot=policy.chooseDraw(rest,drawn,game.field);
     const received=slot==null?drawn:game.field[slot];
     if (slot!=null) game.field[slot]=drawn;
+    Match.observeExchange(game.cpuKnown,{discarded:cut,taken:slot==null?null:received});
     game.cpu[remove]=received;game.discards.push({owner:'cpu',symbol:cut});
-    addExchangeLog('cpu',cut,received,slot,drawn);
     game.turns.cpu++;
     game.passStreak=0;
-    endCpuTurn(slot==null?cut+'を捨てた':received+'を取った');
+    endCpuTurn();
   }
-  function endCpuTurn(move) {
+  function endCpuTurn() {
     const role=game.tutorial?tutorialOpponentRole():bestRole(game.cpu,null,1);
     game.cpuMarks=roleMarks(game.cpu,role);game.passed.cpu=published(game.cpu,game.cpuMarks);
-    game.cpuMove=move;game.inspected=null;game.phase='turn';game.notice='';
+    game.inspected=null;game.phase='turn';game.notice='';
     if (turnsFinished()) return;
     game.refineInputs=game.cpuOptions.learn&&canDeclare('you')&&canDiscard()&&game.passed.you?opponentInputs('refine'):null;
     render();
@@ -1660,9 +1613,7 @@ html.eb-fitted body {padding-block:8px}
   function finishTurns(reason) {
     game.phase='reply';game.claim={owner:null,kind:'draw',reason};game.loan=null;game.fusion=null;
     game.cpuRole=bestRole(game.cpu,null,1);game.cpuMarks=roleMarks(game.cpu,game.cpuRole);
-    game.cpuMove=finalTurnLabel[reason];game.notice='';
-    const summary={limit:'お互いに'+turnLimit+'ターンを終えた。',stock:'山札が尽きた。',passes:'両者が続けてパスした。'};
-    game.log.push(summary[reason]);
+    game.notice='';
     render();focusReply();
   }
   function lockRole(pass=false) {
@@ -1690,9 +1641,10 @@ html.eb-fitted body {padding-block:8px}
     }
 
     const caller=game.claim.owner==='you'?0:1, reply=1-caller;
-    const {bonuses,discoveries,hints,fusion,response,hasReply,protectedRole,matchup}=Cpu.scoreFactors(
+    const {familiarities,bonuses,discoveries,hints,fusion,response,hasReply,protectedRole,matchup}=Cpu.scoreFactors(
       pair,game.bonusElement,caller,game.claim.kind,[game.passed.you,game.passed.cpu],game.scoreProfiles
     );
+    apply('知名度',familiarities,familiarities.map(factor=>factor===1?'':'×'+factor),'score-up');
     apply('ボーナス元素 '+game.bonusElement,bonuses,bonuses.map(factor=>factor===1?'':'×1.5'),'score-up','ボーナス '+game.bonusElement);
     apply('初めて作った物質',discoveries,discoveries.map(factor=>factor===1?'':'×2'),'score-up','初作成');
     apply('ヒント使用',hints,hints.map(factor=>factor===1?'':'÷1.5'),'score-down','ヒント');
@@ -1735,7 +1687,7 @@ html.eb-fitted body {padding-block:8px}
           (item.c>0 && entries.length===0)) {
         throw new Error('配合が正しくありません');
       }
-      all.push({name:item.a,formula:item.b,points:item.c,recipe:item.d,beats:item.e});
+      all.push({name:item.a,formula:item.b,points:item.c,recipe:item.d,beats:item.e,minSet:item.minSet});
     }
 
     const playable=new Map();
@@ -1762,7 +1714,9 @@ html.eb-fitted body {padding-block:8px}
     ui.setup.hidden=true;
     ui['cpu-home'].disabled=false;
     ui['lobby-home'].disabled=false;
-    ui['water-challenge'].disabled=false;
+    const hasTutorial=tutorialAvailable();
+    ui['tutorial-home'].hidden=tutorialSeen||!hasTutorial;
+    ui['tutorial-settings'].disabled=!hasTutorial;
   }
 
   function catalogError(message) {
@@ -2030,7 +1984,7 @@ const CrystalCIF = (() => {
   const crystalBundle=window.ElementBattleDictionary??{roles:[],standards:{},molecules:{},partial:{},modelInfo:{}};
   const dictionaryIndex=new Map(crystalBundle.roles.map(row=>[normalizeFormula(row.b),row]));
   const dictionaryName=role=>dictionaryIndex.get(normalizeFormula(role.formula));
-  const roleFromRow=row=>({name:row.a,formula:row.b,points:row.c,recipe:row.d,beats:row.e});
+  const roleFromRow=row=>({name:row.a,formula:row.b,points:row.c,recipe:row.d,beats:row.e,minSet:row.minSet});
   const customKey=role=>{
     const row=dictionaryName(role);
     return row?'role:'+row.f:'custom:'+JSON.stringify([role.name,normalizeFormula(role.formula)]);
@@ -2183,7 +2137,8 @@ const CrystalCIF = (() => {
     const status=el('p',null,'dictionary-status');status.setAttribute('role','status');
     const gameData=el('details');
     const recipe=Object.entries(role.recipe).map(([s,n])=>s+' ×'+n).join(' ＋ ');
-    gameData.append(el('summary','役データ'),el('p',recipe+'　基礎 '+role.points+'点'));
+    gameData.append(el('summary','役データ'),el('p',recipe+'　基礎 '+role.points+'点'),
+      el('p','知名度 ×'+Cpu.familiarity(role)));
     if (row?.smiles) {
       gameData.append(el('p','SMILES'),el('code',row.smiles));
     }
@@ -2460,31 +2415,27 @@ const CrystalCIF = (() => {
     return stage;
   }
 
-  function revealModels(pair) {
-    const slots=[ui.formation,ui['cpu-atoms']];
-    pair.forEach((role,index)=>{
-      const slot=slots[index];
-      const viewer=makeViewer(role,{compact:true});
-      if (!viewer) {
-        if (role.points) {
-          slot.classList.add('model-unavailable');
-          slot.removeAttribute('aria-hidden');
-          slot.replaceChildren(el('span','3D未収録'));
-        }
-        return;
+  function revealModel(role,slot) {
+    const viewer=makeViewer(role,{compact:true});
+    if (!viewer) {
+      if (role.points) {
+        slot.classList.add('model-unavailable');
+        slot.removeAttribute('aria-hidden');
+        slot.replaceChildren(el('span','3D未収録'));
       }
-      slot.classList.add('has-model');
-      slot.removeAttribute('aria-hidden');
-      slot.replaceChildren(viewer);
-    });
+      return;
+    }
+    slot.classList.add('has-model');
+    slot.removeAttribute('aria-hidden');
+    slot.replaceChildren(viewer);
   }
-  const roomProtocol='element-battle-v13';
+  const roomProtocol='element-battle-v14';
   let onlineSession=null, peerLoading;
   const onlineActive=()=>Boolean(onlineSession?.view);
   function makeOnlineTable(round,rounds=[]) {
     const stock=shuffled(Object.entries(deckCounts).flatMap(([symbol,count])=>Array(count).fill(symbol)));
     const players=Array.from({length:2},()=>({
-      hand:[],marks:new Set(),passed:'',turns:0,loan:null,memo:'',hint:false,hintUsed:false
+      hand:[],marks:new Set(),known:new Map(),passed:'',turns:0,loan:null,memo:'',hint:false,hintUsed:false
     }));
     for(let i=0;i<handSize;i++) players.forEach(player=>player.hand.push(stock.pop()));
     return {round,rounds,ready:[false,false],stock,players,field:[stock.pop(),stock.pop(),stock.pop()],bonusElement:stock.pop(),
@@ -2514,12 +2465,15 @@ const CrystalCIF = (() => {
     }
     if (kind==='mark'&&(ownTurn||canReply)&&validIndex(value,player.hand.length)) {
       if (!player.marks.delete(value)) player.marks.add(value);
+      Match.observeMaterials(player.known,symbolsAt(player.hand,player.marks));
       return true;
     }
     if (kind==='preset'&&(ownTurn||canReply)) {
       const role=handRoles(player.hand).find(candidate=>candidate.materialKey===value);
       if (!role) return false;
-      player.marks=roleMarks(player.hand,role);player.loan=null;return true;
+      player.marks=roleMarks(player.hand,role);
+      Match.observeMaterials(player.known,symbolsAt(player.hand,player.marks));
+      player.loan=null;return true;
     }
     if (kind==='loan'&&ownTurn&&typeof value==='boolean') {
       if (!value) {player.loan=null;return true;}
@@ -2535,13 +2489,18 @@ const CrystalCIF = (() => {
     }
     if (kind==='cut'&&ownTurn&&player.turns<turnLimit&&validIndex(value,player.hand.length)&&table.stock.length) {
       player.marks.delete(value);player.loan=null;
+      Match.observeExchange(player.known,{discarded:player.hand[value]});
+      Match.observeMaterials(player.known,symbolsAt(player.hand,player.marks));
       table.discards.push({symbol:player.hand[value],owner:seat});
       table.draw=table.stock.pop();table.removed=value;table.phase='draw';return true;
     }
     if (kind==='take'&&phase==='draw'&&active===seat&&(value===null||validIndex(value,table.field.length))) {
       const received=value===null?table.draw:table.field[value];
       player.hand[table.removed]=received;
-      if (value!==null) table.field[value]=table.draw;
+      if (value!==null) {
+        Match.observeExchange(player.known,{taken:received});
+        table.field[value]=table.draw;
+      }
       table.draw=null;table.removed=null;player.turns++;player.passed=published(player.hand,player.marks);
       table.passStreak=0;
       player.memo=value===null?'山札から取った':received+'を取った';
@@ -2572,11 +2531,13 @@ const CrystalCIF = (() => {
   function onlineView(table,seat) {
     const player=table.players[seat], other=table.players[1-seat], active=table.active===seat;
     const isDrawing=table.phase==='draw'&&active;
+    const opponentDrawing=table.phase==='draw'&&!active;
     const isPreparing=table.phase==='reply'&&table.choices[seat]===null;
     const phase=table.phase==='result'?'result':isPreparing?'reply':active&&table.phase==='turn'?'turn':isDrawing?'draw':'cpu';
     const owner=id=>id===null?null:id===seat?'you':'cpu';
     return {round:table.round,phase,rounds:Match.forSeat(table.rounds,seat),ready:table.ready[seat],hand:player.hand.slice(),
       opponent:other.hand.map((symbol,index)=>other.marks.has(index)?symbol:null),opponentMarks:[...other.marks],
+      opponentKnown:Match.knownHand(other.known,symbolsAt(other.hand,other.marks)),opponentDrawing,
       hint:player.hint,hintUsed:[player.hintUsed,other.hintUsed],takeSound:player.takeSound,
       marks:[...player.marks],passed:{you:player.passed,cpu:other.passed},
       turns:{you:player.turns,cpu:other.turns},
@@ -2626,10 +2587,11 @@ const CrystalCIF = (() => {
       hand:view.hand,handOrder,cpu:view.opponent,stock:Array(view.stockCount).fill(null),
       field:view.field,bonusElement:view.bonusElement,discards,marks,passStreak:view.passStreak,
       cpuMarks:new Set(view.opponentMarks??view.opponent.flatMap((symbol,index)=>symbol?[index]:[])),
+      opponentKnown:view.opponentKnown??[],opponentDrawing:view.opponentDrawing,
       phase:result?'reply':view.phase,passed:view.passed,turns:view.turns,claim:view.claim,cpuRole:opponentRole,
       draw:view.draw,removed:view.removed,loan:discards[view.loan]??null,cpuLoan:discards[view.opponentLoan]??null,
-      fusion:discards[view.fusion]??null,cpuMove:view.opponentMemo,notice:'',inspected:null,settlement:null,
-      entry:null,info:previous?.info??false,hint:view.hint===true,log:[]};
+      fusion:discards[view.fusion]??null,notice:'',inspected:null,settlement:null,
+      entry:null,hint:view.hint===true};
     if (result) {
       commit(rolesByRecipe.get(view.choices[0])??none,true);
     } else {
@@ -2682,7 +2644,7 @@ const CrystalCIF = (() => {
     return true;
   }
   function roomFingerprint() {
-    const data=JSON.stringify(roles.map(role=>[role.materialKey,role.formula,role.points,role.beats]));
+    const data=JSON.stringify(roles.map(role=>[role.materialKey,role.formula,role.points,role.beats,Cpu.familiarity(role)]));
     let hash=2166136261;
     for (let i=0;i<data.length;i++) hash=Math.imul(hash^data.charCodeAt(i),16777619);
     return String(hash>>>0);
@@ -2793,6 +2755,8 @@ const CrystalCIF = (() => {
   const cpuDiscoveryPrefix='element-battle:created:';
   const onlineDiscoveryPrefix='element-battle:created-online:';
   const sessionDiscoveries=new Set();
+  const gameRecordPrefix='element-battle:played:';
+  const sessionRecords=new Map();
   function loadDiscoveries(includeOnline=false) {
     const known=new Set();
     const collect=key=>{
@@ -2821,6 +2785,7 @@ const CrystalCIF = (() => {
   let tutorialSeen=readCpuStorage(tutorialStorageKey)===true;
   function rememberTutorial() {
     tutorialSeen=true;
+    ui['tutorial-home'].hidden=true;
     writeCpuStorage(tutorialStorageKey,true);
   }
   const settings=readCpuStorage(cpuSettingsKey);
@@ -2830,21 +2795,76 @@ const CrystalCIF = (() => {
     const level=ui['cpu-level'].value;
     return {level,learn:level!=='beginner'&&ui['cpu-learning'].checked};
   }
-  function saveCpuOptions() {
+  function syncCpuOptions() {
     const {level}=cpuOptions();
     ui['cpu-learning'].disabled=level==='beginner';
-    writeCpuStorage(cpuSettingsKey,{level,learn:ui['cpu-learning'].checked});
+    const explanations={
+      beginner:'今の手札をもとに手を選ぶ。初級では行動学習は使わない。',
+      standard:'相手の手札を推定して、複数の手を比べる。',
+      advanced:'標準より多くの手と展開を調べる。'
+    };
+    write(ui['cpu-level-note'],explanations[level]??explanations.standard);
   }
-  ui['cpu-learning'].disabled=ui['cpu-level'].value==='beginner';
+  function saveCpuOptions() {
+    syncCpuOptions();
+    writeCpuStorage(cpuSettingsKey,{level:ui['cpu-level'].value,learn:ui['cpu-learning'].checked});
+  }
+  syncCpuOptions();
   ui['cpu-level'].onchange=saveCpuOptions;
   ui['cpu-learning'].onchange=saveCpuOptions;
 
   function renderCpuHistory() {
+    if (!opponentModel) return;
     for (const task of ['refine','take']) {
       write(ui['cpu-count-'+task],opponentModel.count(task)+'件');
       const {hits,total}=opponentModel.predictionStats(task);
       write(ui['cpu-hit-'+task],total?hits+' / '+total:'—');
     }
+  }
+  function rememberMatch(scores) {
+    const at=Date.now();
+    const id=window.crypto?.randomUUID?.()??at.toString(36)+'-'+Math.random().toString(36).slice(2);
+    const key=gameRecordPrefix+id;
+    const record={at,cpu:game.onlineRound==null,scores};
+    sessionRecords.set(key,record);
+    writeCpuStorage(key,record);
+  }
+  function loadMatchHistory() {
+    const records=new Map(sessionRecords);
+    try {
+      for (let i=0; i<localStorage.length; i++) {
+        const key=localStorage.key(i);
+        if (!key?.startsWith(gameRecordPrefix)||records.has(key)) continue;
+        const record=readCpuStorage(key);
+        if (record&&Number.isFinite(new Date(record.at).getTime())&&typeof record.cpu==='boolean'&&
+          Array.isArray(record.scores)&&record.scores.length===2&&record.scores.every(Number.isSafeInteger)) {
+          records.set(key,record);
+        }
+      }
+    } catch {}
+    return [...records.values()].sort((a,b)=>b.at-a.at);
+  }
+  function renderPlayHistory() {
+    const history=loadMatchHistory();
+    const hasRecords=history.length>0;
+    const wins=history.filter(({scores:[own,other]})=>own>other).length;
+    const losses=history.filter(({scores:[own,other]})=>own<other).length;
+    const best=history.reduce((high,{scores:[own]})=>Math.max(high,own),0);
+    write(ui['history-count'],history.length+'戦');
+    write(ui['history-best'],hasRecords?best+'点':'—');
+    write(ui['history-discoveries'],loadDiscoveries(true).size+'種');
+    write(ui['history-win-loss'],wins+'勝 '+losses+'敗 '+(history.length-wins-losses)+'分');
+    ui['history-win-loss'].hidden=!hasRecords;
+    ui['history-recent'].hidden=!hasRecords;
+    ui['history-empty'].hidden=hasRecords;
+    ui['history-rows'].replaceChildren(...history.slice(0,6).map(({at,cpu,scores:[own,other]})=>{
+      const row=el('tr');
+      row.append(el('td',new Date(at).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})),
+        el('td',cpu?'ひとり':'友達'),
+        el('td',own===other?'引分':own>other?'勝利':'敗北'),
+        el('td',own+' − '+other,'match-score-row'));
+      return row;
+    }));
   }
   function opponentInputs(task) {
     return cpuEngine.decisionInputs(task,{
@@ -2864,116 +2884,42 @@ const CrystalCIF = (() => {
     endGesture(false);
     clearEffects();
     leaveOnline(false);
-    suspendedSolo=null;
-    soloOptionsOverride=null;
     game=null;
     delete root.dataset.phase;
-    ui['water-practice'].hidden=true;
     ui.board.hidden=true;
     ui.outcome.hidden=true;
-    ui.more.hidden=true;
-    ui.menu.hidden=true;
     ui.home.hidden=false;
     fitTable();
-    const target=tutorialSeen&&!ui['cpu-home'].disabled?ui['cpu-home']:ui['water-home'];
+    const target=ui['cpu-home'].disabled?ui['dictionary-home']:ui['cpu-home'];
     target.focus({preventScroll:true});
   }
-  function startCpuMatch(beginner=false) {
-    if (!none) {showHome();return;}
+  function startCpuMatch(tutorial=false) {
+    if (!none||(tutorial&&!tutorialAvailable())) {showHome();return;}
     leaveOnline(false);
-    ui['water-practice'].hidden=true;
-    soloOptionsOverride=beginner?{level:'beginner',learn:false}:null;
-    const tutorial=!tutorialSeen&&tutorialAvailable();
     newRound([],tutorial?'you':nextStarter,tutorial);
     ui.board.focus({preventScroll:true});
   }
   function resumeSolo() {
     rememberTutorial();
-    if (suspendedSolo) {
-      endGesture(false);
-      clearEffects();
-      game=suspendedSolo;
-      suspendedSolo=null;
-      game.info=false;
-      render();
-    } else {
-      newRound();
-    }
+    newRound();
     ui.board.focus({preventScroll:true});
   }
-  function renderWater() {
-    const complete=waterPhase==='success';
-    ui['water-board'].hidden=complete;
-    ui['water-success'].hidden=!complete;
-    if (complete) {fitTable();return;}
-    const tileFor=(index,selected)=>{
-      const key='water-'+index;
-      const tile=card(waterElements[index],selected?'材料・戻す':'手札・材料に置く',key,()=>{
-        if (waterPhase!=='selecting') return;
-        if (selected) {
-          const before=new Set(waterMarks);
-          waterMarks.delete(index);
-          waterOrder=orderReturnedCards(waterOrder,before,waterMarks);
-        } else waterMarks.add(index);
-        sfx(selected?'unselect':'select');
-        renderWater();elementFor(key).focus({preventScroll:true});
-      });
-      tile.toggleAttribute('data-staged',selected);
-      tile.disabled=waterPhase!=='selecting';
-      tile.setAttribute('aria-pressed',String(selected));
-      return tile;
-    };
-    ui['water-stage'].replaceChildren(...[...waterMarks].map(i=>tileFor(i,true)));
-    ui['water-hand'].replaceChildren(...waterOrder.filter(i=>!waterMarks.has(i)).map(i=>tileFor(i,false)));
-    const oxygen=Number(waterMarks.has(2));
-    write(ui['water-progress'],'水素 H '+(waterMarks.size-oxygen)+'/2　酸素 O '+oxygen+'/1');
-    ui['water-refine'].disabled=waterPhase!=='selecting'||waterMarks.size!==waterElements.length;
-    fitTable();
-  }
-  function startWater() {
-    clearEffects();
-    leaveOnline(false);
-    waterMarks.clear();waterOrder=[...waterElements.keys()];waterPhase='selecting';
-    ui.home.hidden=true;ui['water-practice'].hidden=false;
-    renderWater();elementFor('water-0').focus({preventScroll:true});
-  }
-  function refineWater() {
-    if (waterPhase!=='selecting'||waterMarks.size!==waterElements.length) return;
-    waterPhase='forming';renderWater();sfx('water');
-    const stage=ui['water-stage'], bounds=stage.getBoundingClientRect();
-    for (const tile of stage.children) {
-      const box=tile.getBoundingClientRect();
-      const dx=((bounds.left+bounds.width/2)-(box.left+box.width/2))/tableScale;
-      glide(tile,[{transform:'none',opacity:1},{transform:'translateX('+dx+'px) scale(.5)',opacity:0}],
-        {duration:190,easing:'ease-in',fill:'forwards'});
-    }
-    later(reduced()?0:190,()=>{
-      waterPhase='success';renderWater();
-      const next=ui['water-challenge'].disabled?ui['water-dictionary']:ui['water-challenge'];
-      next.focus({preventScroll:true});
-    });
-  }
-  ui['water-sample'].replaceChildren(...waterElements.flatMap((symbol,index)=>{
-    const tile=card(symbol,'見本','sample-'+index);
-    return index===2?[el('span','＋'),tile]:[tile];
-  }));
+  ui['card-sample'].replaceChildren(
+    card('H','見本','sample-0'),card('H','見本','sample-1'),el('span','＋'),card('O','見本','sample-2')
+  );
+  ui['tutorial-home'].onclick=()=>startCpuMatch(true);
   ui['cpu-home'].onclick=()=>startCpuMatch();
   ui['settings-home'].onclick=()=>ui['home-settings'].showModal();
   ui['settings-close'].onclick=()=>ui['home-settings'].close();
-  ui['history-home'].onclick=()=>ui['home-history'].showModal();
-  ui['history-close'].onclick=()=>ui['home-history'].close();
-  ui['rules-home'].onclick=()=>{
-    ui['rules-content'].replaceChildren(...[...ruleBook().children].slice(1));
-    ui['home-rules'].showModal();
+  ui['history-home'].onclick=()=>{
+    renderPlayHistory();
+    renderCpuHistory();
+    ui['home-history'].showModal();
   };
-  ui['rules-close'].onclick=()=>ui['home-rules'].close();
-  ui['water-home'].onclick=startWater;
-  ui['water-refine'].onclick=refineWater;
-  ui['water-close'].onclick=showHome;
-  ui['water-challenge'].onclick=()=>startCpuMatch(true);
-  ui['water-dictionary'].onclick=()=>{
-    const row=dictionaryIndex.get(normalizeFormula('H₂O'));
-    openDictionary(exactRole(waterElements)??(row?roleFromRow(row):null));
+  ui['history-close'].onclick=()=>ui['home-history'].close();
+  ui['tutorial-settings'].onclick=()=>{
+    ui['home-settings'].close();
+    startCpuMatch(true);
   };
   ui['tutorial-close'].onclick=resumeSolo;
   ui['lobby-home'].onclick=openLobby;
@@ -3072,19 +3018,32 @@ const CrystalCIF = (() => {
     if (!shown.length&&allowedToStage()) shown.push(el('span','手札を押すか、ここへドラッグ','empty'));
     ui['my-stage'].replaceChildren(...shown);
   }
+  function renderOpponentHand(count,confirmed) {
+    // The identities are known, but their positions among the remaining cards are not.
+    const faces=confirmed.flatMap(({symbol,count})=>Array.from({length:count},(_,index)=>
+      card(symbol,'相手の手札','known-'+symbol+'-'+index)));
+    const backs=Array.from({length:count-faces.length},()=>{
+      const back=el('span',null,'card-back');
+      back.setAttribute('aria-hidden','true');
+      return back;
+    });
+    const hand=ui['cpu-hand'];
+    hand.setAttribute('aria-label','相手の手札 '+count+'枚、裏向き '+backs.length+'枚');
+    hand.replaceChildren(...faces,...backs);
+  }
   function zones() {
-    const hidden=game.cpu.length-game.cpuMarks.size;
-    ui['cpu-hand'].setAttribute('aria-label','相手の裏向きの手札 '+hidden+'枚');
-    ui['cpu-hand'].replaceChildren(...Array.from({length:hidden},()=>{
-      const back=el('span',null,'card-back');back.setAttribute('aria-hidden','true');return back;
-    }));
+    const opponentHandCount=game.cpu.length-game.cpuMarks.size-Number(Boolean(game.opponentDrawing));
     const cpuTiles=[...game.cpuMarks].map(i=>card(game.cpu[i],'相手の材料','cs-'+i));
     const opponentLoan=game.claim?.owner==='cpu'?game.fusion:game.cpuLoan;
     if (opponentLoan) {
       cpuTiles.push(card(opponentLoan.symbol,'相手が融合に使用','cpu-loan'));
     }
     ui['cpu-stage'].replaceChildren(...cpuTiles);
-    const cpuShown=exactRole(symbolsAt(game.cpu,game.cpuMarks));
+    const publishedMaterials=symbolsAt(game.cpu,game.cpuMarks);
+    if (game.cpuKnown) Match.observeMaterials(game.cpuKnown,publishedMaterials);
+    const confirmed=game.cpuKnown?Match.knownHand(game.cpuKnown,publishedMaterials):game.opponentKnown;
+    renderOpponentHand(opponentHandCount,confirmed);
+    const cpuShown=exactRole(publishedMaterials);
     ui['cpu-preview'].textContent=cpuShown && !game.fusion ? cpuShown.formula+' '+Math.round(expectedBase(cpuShown,false,1))+'点':'';
     playerCards();
     const own=selectedRole(), responding=game.claim?.owner==='cpu' && game.phase==='reply';
@@ -3164,102 +3123,6 @@ const CrystalCIF = (() => {
     ui.instruction.hidden=!showInstruction;
     write(ui.instruction,showInstruction?instruction:'');
   }
-  function ruleBook() {
-    const d=el('details');d.dataset.section='rules';d.append(el('summary','遊び方'));
-    for (const line of [
-      '1ラウンドで1つの役を競う。'+Match.roundsPerGame+'ラウンドの合計点が高い方の勝ち。同点なら引き分け。',
-      '手札を押すかドラッグして、材料の欄に置く。もう一度押すと手札に戻る。材料は両者に見える。',
-      '自分の'+turnsBeforeDeclaration+'ターンを終えると、そろえた材料で精製や融合を宣言できる。',
-      '交換かパスで自分のターンを1つ終える。',
-      '両者が続けてパスするか、お互いに'+turnLimit+'ターンを終えるか、山札が尽きたら最終勝負。手元の札で役を選び、後手の減点なしで決着をつける。',
-      '手番を渡したときと同じ組み合わせで勝負すれば、後手の減点（÷1.5）は免除。',
-      '相手の直前の捨て札は押すと融合の材料になる。借りられるのはその手番だけ。融合は÷1.2。',
-      '手札や材料にある自分の札を「捨て札」の欄へドラッグすると、山札から1枚引く。',
-      '捨てたら、中央に並ぶ引いた札と公開札から1枚取る。公開札を取ると、空いた場所に引いた札が入る。',
-      '「ヒント」を押すと、今の手札で最も高得点の役に必要な札が光る。一度でも使うと、そのラウンドの自分の得点が÷1.5。',
-      '相手が先に宣言したら、材料を選んで「この役で勝負」を押す。',
-      'ひとりで対戦で初めて得点に使った物質は、あなたの得点が×2。',
-      'ボーナス元素を含む役は×1.5、相性が有利なら×1.6。両者が条件を満たせば両者に適用し、最後に四捨五入する。'
-    ]) d.append(el('p',line));
-    return d;
-  }
-
-  function roleList(previous) {
-    const list=el('details');
-    list.dataset.section='roles';
-    list.append(el('summary','役の一覧（'+roles.length+'）'));
-    const search=el('input');
-    search.type='search';search.placeholder='役名・化学式';
-    search.setAttribute('aria-label','役の一覧を検索');
-    search.value=previous;
-    const entries=el('div',null,'role-list');
-    const filter=()=>{
-      const query=search.value.trim().normalize('NFKC').toLowerCase();
-      const matches=(query ? catalog : roles).filter(role=>role.points &&
-        (role.formula+' '+role.name).normalize('NFKC').toLowerCase().includes(query));
-      entries.replaceChildren(...matches.map(role=>el('p',role.formula+'　'+role.name+'　'+role.points+'点')));
-      if (!matches.length) entries.append(el('p','一致する役なし'));
-    };
-    search.addEventListener('input',filter);
-    list.addEventListener('toggle',()=>{if (list.open && !entries.childElementCount) filter();});
-    list.append(search,entries);
-    return list;
-  }
-  function menu() {
-    ui.more.setAttribute('aria-expanded',String(game.info));
-    ui.more.setAttribute('aria-label',game.info?'対戦メニューを閉じる':'対戦メニューを開く');ui.menu.hidden=!game.info;
-    if (!game.info) return;
-    const openSections=new Set([...ui.menu.querySelectorAll('details[open]')].map(d=>d.dataset.section));
-    const buttons=el('div',null,'menu-actions');
-    buttons.append(btn('図鑑','dictionary-open',()=>{game.info=false;menu();openDictionary();},'alt'));
-    if (!game.tutorial) {
-      buttons.append(btn('友達と対戦','lobby-open',()=>{game.info=false;menu();openLobby();},'alt'));
-      if (game.cpuOptions&&!onlineSession&&['turn','draw','reply'].includes(game.phase)&&tutorialAvailable()) {
-        buttons.append(btn('案内を表示','tutorial-open',()=>{
-          suspendedSolo=game;
-          newRound([],'you',true);
-          ui.board.focus({preventScroll:true});
-        },'alt'));
-      }
-    }
-    if (game.phase!=='result'&&!onlineActive()) buttons.append(btn('配り直す','redeal',()=>{
-      newRound(game.rounds,game.starter,game.tutorial);ui.more.focus({preventScroll:true});
-    },'alt'));
-    const audioButton=btn('','sound',toggleSound,'alt');
-    syncSoundButton(audioButton);buttons.append(audioButton);
-    buttons.append(btn('ホームへ','return-home',showHome,'alt'));
-    const list=roleList(ui.menu.querySelector('[data-section="roles"] input')?.value??'');
-    const log=el('details');log.dataset.section='log';log.append(el('summary','この局の履歴'));
-    for (const line of game.log) log.append(el('p',line));
-    ui.menu.replaceChildren(el('h3','エレメント・バトル'),buttons,el('p','山札 '+game.stock.length+'枚'));
-    if (!game.tutorial&&allowedToStage()) ui.menu.append(handRoleList());
-    ui.menu.append(ruleBook(),list,log);
-    for (const d of ui.menu.querySelectorAll('details')) d.open=openSections.has(d.dataset.section);
-  }
-  function handRoleList() {
-    const list=el('details');
-    list.dataset.section='hand-roles';
-    list.append(el('summary','手札で作れる役'));
-    const stack=el('div',null,'hand-role-list');
-    const options=handRoles(game.hand).sort((a,b)=>expectedBase(b,false)-expectedBase(a,false));
-    options.forEach((role,i)=>{
-      const label=role.formula+' '+role.name+'　'+Math.round(expectedBase(role,false))+'点';
-      stack.append(btn(label,'hand-role-'+i,()=>{
-        if (!allowedToStage()) return;
-        if (onlineActive()) {
-          game.info=false;menu();sendOnlineAction('preset',role.materialKey);return;
-        }
-        const marks=roleMarks(game.hand,role);
-        game.handOrder=orderReturnedCards(game.handOrder,game.marks,marks);
-        game.marks=marks;
-        game.loan=null;game.info=false;game.notice='';game.inspected=null;
-        sfx('select');render();elementFor('lock')?.focus({preventScroll:true});
-      },'alt'));
-    });
-    if (!options.length) stack.append(el('p','今の手札で作れる役なし'));
-    list.append(stack);
-    return list;
-  }
   function focusFirstCard() {
     const first=ui.hand.querySelector('button')||ui['my-stage'].querySelector('button');
     first?.focus({preventScroll:true});
@@ -3268,14 +3131,16 @@ const CrystalCIF = (() => {
     const target=elementFor('lock');
     if (target && !target.disabled) target.focus({preventScroll:true}); else focusFirstCard();
   }
-  function hintTarget(key) {
+  function markHint(key) {
     const node=elementFor(key);
     if (!node) return;
-    node.classList.add('hint-target');
-    const guide=game.tutorial?'案内':'ヒント';
-    if (game.tutorial) node.dataset.guide=guide;
+    if (game.tutorial) node.dataset.guide='action';
+    else node.classList.add('hint-target');
     const label=node.getAttribute('aria-label')||node.textContent;
-    if (label) node.setAttribute('aria-label',label+'、'+guide+'の対象');
+    if (label) {
+      const action=game.tutorial?'チュートリアルの操作対象':'ヒントで使う札';
+      node.setAttribute('aria-label',label+'、'+action);
+    }
   }
   function bestHandHint() {
     const responding=game.phase==='reply'&&game.claim?.owner==='cpu';
@@ -3288,51 +3153,59 @@ const CrystalCIF = (() => {
   }
   function highlightHandHint(role) {
     const needed={...role.recipe};
-    const unstaged=[...game.hand.keys()].filter(i=>!game.marks.has(i));
+    const unstaged=game.handOrder.filter(i=>!game.marks.has(i));
     for (const i of [...game.marks,...unstaged]) {
       const symbol=game.hand[i];
       if (!(needed[symbol]>0)) continue;
       needed[symbol]--;
-      hintTarget((game.marks.has(i)?'s-':'h-')+i);
+      markHint((game.marks.has(i)?'s-':'h-')+i);
     }
   }
   function tutorialInstruction() {
     const {phase}=game;
-    if (phase==='cpu') return '相手のターン。';
+    if (phase==='cpu') return ['3 / 4　材料を置く','相手の手番が終わるまで待とう。'];
     if (phase==='draw') {
       const symbol=game.field[tutorialLayout.take];
-      hintTarget('field-'+tutorialLayout.take);
-      return '中央の '+names[symbol]+' '+symbol+' を取ろう。';
+      markHint('field-'+tutorialLayout.take);
+      return ['2 / 4　札を取る','中央の公開札から '+names[symbol]+' '+symbol+' を押そう。'];
     }
     if (canDiscard()) {
       const index=tutorialLayout.cut, symbol=game.hand[index];
-      hintTarget('h-'+index);
-      ui['discard-zone'].classList.add('hint-target');
-      return names[symbol]+' '+symbol+' を「捨て札」の欄へドラッグしよう。';
+      markHint('h-'+index);
+      ui['discard-zone'].dataset.guide='destination';
+      return ['1 / 4　札を捨てる',names[symbol]+' '+symbol+' を自分の「捨て札」へドラッグしよう。'];
     }
     const remaining=tutorialLayout.materials.filter(i=>!game.marks.has(i));
     if (!remaining.length) {
-      hintTarget('lock');
-      return '材料がそろった。「精製する」を押そう。';
+      markHint('lock');
+      return ['4 / 4　精製する','「精製する」を押して水（H₂O）を作ろう。'];
     }
-    remaining.forEach(i=>hintTarget('h-'+i));
-    ui['my-mat'].classList.add('hint-target');
-    return remaining.map(i=>game.hand[i]).join(' と ')+' を押すか、材料欄へドラッグしよう。';
+    const counts=new Map();
+    for (const index of remaining) {
+      const symbol=game.hand[index];
+      counts.set(symbol,(counts.get(symbol)??0)+1);
+      markHint('h-'+index);
+    }
+    const needed=[...counts].map(([symbol,count])=>symbol+' を'+count+'枚').join('、');
+    ui['my-mat'].dataset.guide='destination';
+    return ['3 / 4　水の材料を置く',needed+'押して「あなたの材料」へ置こう。'];
   }
   function renderHints(finished,ended) {
     const showHint=!finished&&!game.tutorial&&allowedToStage();
     const role=showHint?bestHandHint():null;
     ui['hint-controls'].hidden=!showHint;
     ui.hint.disabled=!role;
+    ui.hint.title=role?'いまの手札で最高得点の組み合わせ':'いまの手札で作れる物質がない';
     ui.hint.setAttribute('aria-pressed',String(game.hint));
-    ui['tutorial-guide'].hidden=finished||!game.tutorial;
-    ui['my-mat'].classList.remove('hint-target');
-    ui['discard-zone'].classList.remove('hint-target');
-    if (!ui['tutorial-guide'].hidden) {
-      write(ui['tutorial-close'],suspendedSolo?'対戦に戻る':'スキップ');
-      write(ui['tutorial-instruction'],tutorialInstruction());
-    }
     if (role&&game.hint) highlightHandHint(role);
+    ui['tutorial-guide'].hidden=finished||!game.tutorial;
+    delete ui['my-mat'].dataset.guide;
+    delete ui['discard-zone'].dataset.guide;
+    if (!ui['tutorial-guide'].hidden) {
+      const [step,instruction]=tutorialInstruction();
+      write(ui['tutorial-step'],step);
+      write(ui['tutorial-instruction'],instruction);
+    }
     ui['tutorial-result'].hidden=!game.tutorial||!ended||Boolean(game.entry);
     if (!ui['tutorial-result'].hidden) {
       write(ui['tutorial-result'],'本番では、自分の'+turnsBeforeDeclaration+'ターンを終えると精製できる。');
@@ -3397,7 +3270,7 @@ const CrystalCIF = (() => {
     const focused=root.contains(document.activeElement)?document.activeElement.dataset.key:null;
     const settling=game.phase==='reveal', ended=game.phase==='result', finished=settling||ended;
     root.dataset.phase=game.phase;
-    ui.home.hidden=true;ui['water-practice'].hidden=true;ui.board.hidden=finished;ui.outcome.hidden=!finished;ui.more.hidden=settling;
+    ui.home.hidden=true;ui.board.hidden=finished;ui.outcome.hidden=!finished;
     const totals=renderMatch(ended);
     ui.show.hidden=!finished||Boolean(game.entry);ui.entry.hidden=!game.entry;
     const learningExample=ended&&!game.entry?game.learningExample:null;
@@ -3432,68 +3305,17 @@ const CrystalCIF = (() => {
       zones();rivers();actions();
     }
     renderHints(finished,ended);
-    menu();
     fitTable();
     if (focused && !root.contains(document.activeElement)) {
       const target=elementFor(focused);
       if (target?.tagName==='BUTTON' && !target.disabled && target.getClientRects().length) target.focus({preventScroll:true});
     }
   }
-  function origins() {
-    const nodes=[...ui['my-stage'].querySelectorAll('.medallion')];
-    return nodes.map(node=>{
-      const r=node.getBoundingClientRect();
-      return {symbol:node.textContent,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width};
-    });
-  }
   function elementsOf(role) {return Object.entries(role.recipe).flatMap(([s,n])=>Array(n).fill(s));}
-  function roleCards(role,zone,keyPrefix) {
-    return elementsOf(role).map((symbol,index)=>card(symbol,zone,keyPrefix+index));
-  }
-  function formation(role,sources) {
-    const holder=ui.formation;holder.replaceChildren();holder.classList.remove('ebs-settled');
-    let order=elementsOf(role), points=[], bonds=[];
-    if (role.formula==='H₂O') {
-      order=['H','O','H'];points=[[51,75],[100,37],[149,75]];bonds=[[0,1],[1,2]];
-    } else if (role.formula==='HCl'||role.formula==='H₂') {
-      points=[[68,52],[132,52]];bonds=[[0,1]];
-    } else {
-      const columns=Math.min(5,order.length);
-      points=order.map((_,i)=>{
-        const row=Math.floor(i/columns), rowSize=Math.min(columns,order.length-row*columns);
-        return [100+(i%columns-(rowSize-1)/2)*38,order.length>columns?28+44*row:52];
-      });
-    }
-    if (bonds.length) {
-      const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('viewBox','0 0 200 100');svg.setAttribute('aria-hidden','true');
-      for (const [a,b] of bonds) {
-        const line=document.createElementNS(ns,'line');
-        line.setAttribute('class','ebs-bond');
-        line.setAttribute('x1',points[a][0]);line.setAttribute('y1',points[a][1]);
-        line.setAttribute('x2',points[b][0]);line.setAttribute('y2',points[b][1]);
-        svg.append(line);
-      }
-      holder.append(svg);
-    }
-    order.forEach((s,i)=>{
-      const atom=el('span',null,'ebs-atom'), tile=card(s,'あなたの材料','formation-'+i);
-      atom.style.left=points[i][0]/2+'%';atom.style.top=points[i][1]+'%';
-      atom.append(tile);holder.append(atom);
-      const from=sources.findIndex(p=>p.symbol===s);
-      if (from===-1) return;
-      const start=sources.splice(from,1)[0], box=tile.getBoundingClientRect();
-      if (!box.width) return;
-      const dx=(start.x-box.left-box.width/2)/tableScale,dy=(start.y-box.top-box.height/2)/tableScale;
-      glide(tile,[{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(1.6,start.w/box.width)+')'},
-        {transform:'scale(.92)',offset:.84},{transform:'none'}],{duration:390,easing:'cubic-bezier(.21,.76,.25,1)'});
-    });
-  }
   function commit(role,authoritative=false) {
     if (!game.claim || (game.phase!=='turn' && game.phase!=='reply')) return;
     if (!authoritative && role!==none && role!==selectedRole()) return;
-    const starts=origins();
-    clearEffects();game.settlement=evaluate(role);game.phase='reveal';game.entry=null;game.info=false;game.inspected=null;
+    clearEffects();game.settlement=evaluate(role);game.phase='reveal';game.entry=null;game.inspected=null;
     if (!authoritative&&game.claim.owner==='you'&&role.points) sfx('declare');
     if (!game.tutorial&&role.points>0) rememberDiscovery(role);
     prepareScoreRows(game.settlement.steps);
@@ -3505,12 +3327,11 @@ const CrystalCIF = (() => {
     for (const slot of [ui.formation,ui['cpu-atoms']]) {
       slot.classList.remove('has-model','model-unavailable');
       slot.setAttribute('aria-hidden','true');
+      slot.replaceChildren();
     }
     ui['own-formula'].textContent=role.points?role.formula:'役なし';
     ui['own-name'].textContent=role.points?role.name:'';
-    ui['own-result-cards'].replaceChildren(...roleCards(role,'あなたの材料','result-own-'));
-    ui['enemy-result-cards'].replaceChildren();
-    ui['cpu-formula'].textContent='';ui['cpu-role-name'].textContent='';ui['cpu-atoms'].replaceChildren();
+    ui['cpu-formula'].textContent='';ui['cpu-role-name'].textContent='';
     ui['cpu-front'].setAttribute('aria-hidden','true');ui.back.setAttribute('aria-hidden','false');
     ui.flip.classList.remove('ebs-open','ebs-instant');
     ui['enemy-unit'].hidden=true;
@@ -3523,9 +3344,10 @@ const CrystalCIF = (() => {
     ui.reaction.textContent='';ui.reaction.hidden=true;
     const skip=btn('早送り','skip',()=>finishReveal(true));
     ui['reveal-controls'].replaceChildren(skip);
-    render();formation(role,starts);skip.focus({preventScroll:true});
+    render();revealModel(role,ui.formation);
+    if (!gameEffects) {finishReveal(true);return;}
+    skip.focus({preventScroll:true});
     const still=reduced();
-    later(still?30:315,()=>ui.formation.classList.add('ebs-settled'));
     later(still?150:620,turnOver);
     later(still?330:1040,()=>playScoreStep(0));
   }
@@ -3535,8 +3357,7 @@ const CrystalCIF = (() => {
     const cpu=scored.pair[1];scored.shown=true;
     ui['cpu-formula'].textContent=cpu.points?cpu.formula:'役なし';
     ui['cpu-role-name'].textContent=cpu.points?cpu.name:'';
-    ui['enemy-result-cards'].replaceChildren(...roleCards(cpu,'相手の材料','result-enemy-'));
-    ui['cpu-atoms'].replaceChildren(...roleCards(cpu,'相手の材料','preview-enemy-'));
+    revealModel(cpu,ui['cpu-atoms']);
     ui['cpu-front'].setAttribute('aria-hidden','false');ui.back.setAttribute('aria-hidden','true');
     ui.flip.classList.add('ebs-open');
     ui['enemy-unit'].hidden=false;
@@ -3626,7 +3447,7 @@ const CrystalCIF = (() => {
     later(duration,()=>playScoreStep(index+1));
   }
   function nextRoundLabel() {
-    if (game.tutorial) return suspendedSolo?'対戦に戻る':'対戦を始める';
+    if (game.tutorial) return '対戦を始める';
     return Match.complete(game.rounds)?'もう1ゲーム':'次のラウンドへ';
   }
   function syncNextRoundButton() {
@@ -3634,8 +3455,10 @@ const CrystalCIF = (() => {
     const advance=elementFor('replay');
     if (!advance) return;
     const waiting=Boolean(onlineSession?.view?.ready);
+    const wasFocused=document.activeElement===advance;
     advance.disabled=waiting;
     write(advance,waiting?'相手を待っています…':nextRoundLabel());
+    if (waiting&&wasFocused) (elementFor('result-home')??ui['result-title']).focus({preventScroll:true});
   }
   function playNextRound() {
     if (game.phase!=='result'||sendOnlineAction(Match.nextAction(game.rounds),null)) return;
@@ -3683,7 +3506,7 @@ const CrystalCIF = (() => {
   function finishReveal(skip) {
     if (game.phase!=='reveal') return;
     if (skip) {
-      clearEffects();ui.flip.classList.add('ebs-instant');ui.formation.classList.add('ebs-settled');
+      clearEffects();ui.flip.classList.add('ebs-instant');
       turnOver();
     }
     const s=game.settlement;
@@ -3693,15 +3516,18 @@ const CrystalCIF = (() => {
     if (game.tutorial) rememberTutorial();
     else if (game.onlineRound==null) game.rounds=[...game.rounds,Match.record(s.pair,s.final)];
     const winner=s.final[0]===s.final[1]?null:s.final[0]>s.final[1]?'own':'enemy';
-    ui['reveal-controls'].replaceChildren(btn(nextRoundLabel(),'replay',playNextRound,'ebq-act'));
-    if (s.pair[0].points) ui['reveal-controls'].append(btn('図鑑で見る','result-dictionary',()=>openEntry(0),'ebq-link'));
-    syncNextRoundButton();
     const totals=Match.totals(game.rounds);
-    const gameOver=Match.complete(game.rounds), standings=gameOver?totals:s.final;
+    const gameOver=!game.tutorial&&Match.complete(game.rounds), standings=gameOver?totals:s.final;
+    ui['reveal-controls'].replaceChildren(btn(nextRoundLabel(),'replay',playNextRound,'ebq-act'));
+    if (gameOver) {
+      ui['reveal-controls'].append(btn('ホームに戻る','result-home',showHome,'ebq-link'));
+      rememberMatch(totals);
+    }
+    syncNextRoundButton();
     const outcome=Math.sign(standings[0]-standings[1]);
     if (game.tutorial) {
-      if (!skip) sfx('guide-complete');
-    } else if (!skip||outcome>0) {
+      if (!skip||!gameEffects) sfx('guide-complete');
+    } else if (!skip||!gameEffects||outcome>0) {
       sfx(outcome===0?'tie':outcome<0?'loss':gameOver?'game-win':'round-win');
     }
     ui.reaction.hidden=true;
@@ -3722,11 +3548,11 @@ const CrystalCIF = (() => {
         formula.onclick=()=>openEntry(i);
       }
     });
-    render();revealModels(s.pair);
+    render();
     if (!skip&&!reduced()&&!game.tutorial) animateTotals(totals);
     if (!game.tutorial&&outcome>0) celebrateVictory(gameOver);
     const advance=elementFor('replay');
-    (advance.disabled?elementFor('result-dictionary')??ui.more:advance).focus({preventScroll:true});
+    (advance.disabled?elementFor('result-home')??ui['result-title']:advance).focus({preventScroll:true});
   }
 
   function openEntry(i) {
@@ -3836,20 +3662,14 @@ const CrystalCIF = (() => {
   });
   window.addEventListener('blur',()=>endGesture(false));
   root.addEventListener('click',event=>{
-    if (performance.now()<blockClickUntil && event.detail!==0) {event.preventDefault();event.stopImmediatePropagation();return;}
-    if (game?.info && !event.target.closest('[data-ui="menu"],[data-ui="more"]')) {
-      game.info=false;menu();
+    if (performance.now()<blockClickUntil && event.detail!==0) {
+      event.preventDefault();event.stopImmediatePropagation();
     }
   },true);
-  ui.more.onclick=()=>{
-    endGesture(false);game.info=!game.info;menu();
-  };
   root.addEventListener('keydown',event=>{
     if (event.key!=='Escape'||event.target.closest?.('dialog')) return;
-    if (!ui['water-practice'].hidden) {event.preventDefault();showHome();return;}
     if (!game) return;
     endGesture(false);
-    if (game.info) {game.info=false;menu();ui.more.focus();return;}
     if (game.phase==='reveal') {finishReveal(true);return;}
     if (game.entry) {closeEntry();return;}
     if (game.inspected!=null) {game.inspected=null;game.notice='';render();}
