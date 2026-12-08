@@ -11,22 +11,22 @@
   const affinity = (role, other) => role.points && other.points && role.beats.includes(other.formula) ? 1.6 : 1;
   const guards = (role, passed) => role.points > 0 && passed === role.materialKey;
   const normalizeFormula = value => String(value).normalize('NFKC').replace(/[\s.∙⋅]/g, '').replace(/・/g, '·');
-  function scoreProfiles(rounds, discovered = null) {
+  function scoreProfiles(discovered = null, hintUsed = []) {
     return [0, 1].map(seat => ({
-      used: new Set(rounds.map(round => normalizeFormula(round.roles[seat]))),
-      discovered: seat === 0 ? discovered : null
+      discovered: seat === 0 ? discovered : null,
+      hintUsed: hintUsed[seat] === true
     }));
   }
   function roleModifiers(role, profile) {
     const key = role.points > 0 && profile ? normalizeFormula(role.formula) : '';
     return {
       discovery: key && profile.discovered && !profile.discovered.has(key) ? 2 : 1,
-      repeat: key && profile.used.has(key) ? .8 : 1
+      hint: profile?.hintUsed ? 1 / 1.5 : 1
     };
   }
   function roleBase(role, element, fused, profile) {
     const modifiers = roleModifiers(role, profile);
-    return role.points * bonus(role, element) * modifiers.discovery * modifiers.repeat / (fused ? 1.2 : 1);
+    return role.points * bonus(role, element) * modifiers.discovery * modifiers.hint / (fused ? 1.2 : 1);
   }
   function canDeclare(ownMoves, declarationStart) {
     return ownMoves >= declarationStart;
@@ -48,15 +48,15 @@
     return {
       bonuses: pair.map(role => bonus(role, element)),
       discoveries: modifiers.map(modifier => modifier.discovery),
-      repeats: modifiers.map(modifier => modifier.repeat),
+      hints: modifiers.map(modifier => modifier.hint),
       fusion, response, hasReply, protectedRole,
       matchup: pair.map((role, index) => affinity(role, pair[1 - index]))
     };
   }
   function roundScores(pair, element, caller, kind, passed, profiles) {
-    const {bonuses, discoveries, repeats, fusion, response, matchup} = scoreFactors(pair, element, caller, kind, passed, profiles);
+    const {bonuses, discoveries, hints, fusion, response, matchup} = scoreFactors(pair, element, caller, kind, passed, profiles);
     return pair.map((role, index) => Math.round(
-      role.points * bonuses[index] * discoveries[index] * repeats[index] * fusion[index] * response[index] * matchup[index]
+      role.points * bonuses[index] * discoveries[index] * hints[index] * fusion[index] * response[index] * matchup[index]
     ));
   }
   function finalMargin(pair, element, caller, kind, passed, profiles) {
@@ -219,15 +219,16 @@
         const field = [...view.field], stock = [...world.stock];
         const outcome = {remaining: 1, win: 0, margin: 0};
         function settle(margin, probability = 1) {
-          const win = margin > 0 ? 1 : margin === 0 ? .5 : 0;
+          const matchMargin = (view.matchLead ?? 0) + margin;
+          const win = matchMargin > 0 ? 1 : matchMargin === 0 ? .5 : 0;
           const weight = outcome.remaining * probability;
           outcome.win += weight * win;
           outcome.margin += weight * margin;
           outcome.remaining -= weight;
         }
         let last = view.discards.at(-1)?.symbol, seat = 0, passStreak = view.passStreak ?? 0;
-        const remainingExchanges = 2 * limit - view.moves[0] - view.moves[1];
-        const remaining = 2 * remainingExchanges + 2;
+        const remainingTurns = 2 * limit - view.moves[0] - view.moves[1];
+        const remaining = remainingTurns + 2;
         for (let turn = 0; turn < remaining; turn++, seat = 1 - seat) {
           const own = players[seat], other = players[1 - seat];
           if (exchangeEnd(own.moves, other.moves, stock.length, limit, passStreak)) break;
@@ -262,6 +263,7 @@
 
           if (!canExchange || action?.kind === 'pass') {
             publishBest(own, seat);
+            if (canExchange) own.moves++;
             passStreak++;
             continue;
           }
@@ -340,8 +342,11 @@
         function bestAction(modelIndex) {
           return tallies.reduce((best, entry) => {
             const score = entry.scores[modelIndex], previous = best.scores[modelIndex];
-            const advantage = score.win - previous.win;
-            if (advantage > 1e-9 || (Math.abs(advantage) <= 1e-9 && score.margin > previous.margin + 1e-9)) return entry;
+            const winAdvantage = score.win - previous.win, pointAdvantage = score.margin - previous.margin;
+            const finalRound = view.matchLead != null;
+            const primary = finalRound ? winAdvantage : pointAdvantage;
+            const tiebreaker = finalRound ? pointAdvantage : winAdvantage;
+            if (primary > 1e-9 || (Math.abs(primary) <= 1e-9 && tiebreaker > 1e-9)) return entry;
             return best;
           }).action;
         }
