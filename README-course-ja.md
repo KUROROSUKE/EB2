@@ -24,3 +24,13 @@ Noto Sans JP を同梱し、通常の文章は500、見出しや主要ボタン�
 捨て札の枠が出ると、内側が５秒かけて一度だけ淡く光ります。ゲームの演出をオフにするか、端末で動きを減らす設定にすると、枠だけが表示されます。
 
 おためしでは、紫の枠で示した水素の札だけを取れます。
+
+
+## License
+
+The source code is licensed under the MIT License.
+
+The bundled font files are licensed separately under
+the SIL Open Font License 1.1.
+
+See NotoSansJP-OFL.txt and NotoSans-OFL.txt.
