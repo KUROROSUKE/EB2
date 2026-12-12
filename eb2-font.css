@@ -1,0 +1,19 @@
+/* Bundled Noto fonts, SIL OFL 1.1. See NotoSansJP-OFL.txt and NotoSans-OFL.txt. */
+@font-face {
+  font-family: "EB2 Noto Sans JP";
+  src: url("./eb2-noto-sans-jp.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "EB2 Formula";
+  src: url("./eb2-formula-symbols.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+#eb-tally { --eb2-font: "EB2 Noto Sans JP", "EB2 Formula", sans-serif; }
+#eb-tally :is(input, select, textarea, button) { font-family: var(--eb2-font); font-weight: inherit; }
+#eb-tally :is(b, strong) { font-weight: 700; }
+#eb-tally :is(code, kbd) { font-family: var(--eb2-font); }
