@@ -132,7 +132,7 @@ html.eb-fitted:has(#eb-tally .home:not([hidden])) {overflow:auto}
   line-height:1.25;font-size:10px;font-weight:700;white-space:nowrap
 }
 
-/* 捨て札の枠は常に見えるようにし、手番の初めだけ光を添える。 */
+/* 背景のピンクだけを動かす。文字や捨て札の明るさは変えない。 */
 #eb-tally .board :is(.river,.mat) {border-radius:clamp(6px,1cqw,12px)}
 #eb-tally [data-ui="discard-zone"] {
   position:relative;grid-template-rows:minmax(clamp(22px,3cqw,30px),auto) auto
@@ -145,25 +145,38 @@ html.eb-fitted:has(#eb-tally .home:not([hidden])) {overflow:auto}
   font-weight:700;line-height:1.3;pointer-events:none;white-space:nowrap
 }
 #eb-tally [data-discard-cue] .zone-name {color:var(--discard-ink);font-weight:700}
-#eb-tally [data-discard-cue]:not(.drop-ready) {
-  background:color-mix(in srgb,var(--discard-ink) 5%,var(--zone-surface));
-  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--discard-ink) 64%,transparent)
+#eb-tally :is([data-discard-cue],.discard-sample),
+#eb-tally:not([data-discard-blink]) [data-ui="discard-zone"] {
+  position:relative;isolation:isolate;color:var(--discard-ink);background-color:#fff
 }
-@media (prefers-reduced-motion:no-preference) {
-  #eb-tally:not([data-no-effects]) [data-discard-cue]::before {
-    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    box-shadow:inset 0 0 14px color-mix(in srgb,var(--discard-ink) 26%,transparent);
-    opacity:0;animation:eb-discard-glow 5s ease-in-out 1
-  }
-  #eb-tally [data-discard-cue].drop-ready::before {visibility:hidden}
+#eb-tally[data-discard-blink] :is([data-discard-cue],.discard-sample)::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  /* 背景を縦横２倍にすると四隅は半径の50%に入り、すべて同じピンクになる。 */
+  background:radial-gradient(ellipse farthest-corner at center,#ffb5ad 55%,#ffb5ad00 100%) center no-repeat;
+  animation-name:eb-discard-wash;
+  animation-timing-function:cubic-bezier(.37,0,.63,1);
+  animation-iteration-count:infinite;
+  /* 配札などの演出を切っても、捨て場の周期は変えない。 */
+  animation-duration:1.6s!important
 }
-@keyframes eb-discard-glow {0%,100% {opacity:0} 45% {opacity:1}}
+@keyframes eb-discard-wash {
+  0%      {opacity:0;background-size:var(--wash-start,40% 40%)}
+  45%,55% {opacity:1;background-size:200% 200%}
+  100%    {opacity:0;background-size:200% 200%}
+}
+@media(prefers-reduced-motion:reduce) {
+  #eb-tally :is([data-discard-cue],.discard-sample) {--wash-start:200% 200%}
+}
+#eb-tally .discard-sample {
+  padding:6px 14px;border-radius:7px;font-weight:700;font-size:13px
+}
 #eb-tally .discard-prompt .on-drop,#eb-tally .drop-over .before-drop {display:none}
 #eb-tally .drop-over .on-drop {display:inline}
 #eb-tally [data-drop="discard"].drop-over {
-  outline:3px solid var(--discard-ink);outline-offset:-3px;
-  background:color-mix(in srgb,var(--discard-ink) 18%,var(--felt))
+  outline:3px solid var(--discard-ink);outline-offset:-3px;transition:none
 }
+#eb-tally[data-discard-blink] [data-drop="discard"].drop-over {background-color:#ffc7c0}
+#eb-tally[data-discard-blink] [data-discard-cue].drop-over::before {visibility:hidden}
 @container(max-width:620px) {
   #eb-tally .discard-prompt .wide-prompt {display:none}
 }

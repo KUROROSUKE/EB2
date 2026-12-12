@@ -395,12 +395,10 @@ html.eb-fitted body {padding-block:8px}
 #eb-tally .ebq-result a {color:var(--action);font-size:13px}
 #eb-tally [data-drop].drop-ready {outline:2px dashed color-mix(in srgb,var(--action) 65%,var(--felt));outline-offset:-2px}
 #eb-tally [data-drop].drop-over {outline:3px solid var(--action);outline-offset:-3px}
-#eb-tally [data-drop="discard"] {--discard-ink:light-dark(#8b4a24,#ffc193)}
+#eb-tally :is([data-drop="discard"],.discard-sample) {--discard-ink:#612331}
 #eb-tally [data-drop="discard"].drop-ready {
   outline-color:var(--discard-ink);color:var(--discard-ink);
-  background:color-mix(in srgb,var(--discard-ink) 9%,var(--felt));
 }
-#eb-tally [data-drop="discard"].drop-over {background:color-mix(in srgb,var(--discard-ink) 21%,var(--felt))}
 #eb-tally .drag-source {opacity:.42}
 #eb-tally .drag-ghost {position:absolute!important;pointer-events:none!important;z-index:8;opacity:.92;transform:rotate(-4deg);box-shadow:0 8px 13px var(--shade)}
 @container(max-width:700px) {
@@ -693,7 +691,7 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .board .inner-layout {padding-block:4px}
 }
 </style>
-  <link rel="stylesheet" href="./eb2-start.css">
+  <link rel="stylesheet" href="./eb2-start.css?v=8">
   <div class="game-table" data-ui="table">
     <dialog class="panel-dialog dictionary-dialog" data-ui="dictionary" data-page="list" aria-labelledby="eb-dictionary-title">
       <header>
@@ -759,6 +757,10 @@ html.eb-fitted body {padding-block:8px}
           <div class="settings-row">
             <label><input type="checkbox" data-ui="game-effects" checked>配札・得点発表・勝利の演出</label>
             <button type="button" class="alt" data-ui="sound-home" aria-pressed="true">音 オン</button>
+          </div>
+          <div class="settings-row">
+            <label><input type="checkbox" data-ui="discard-blink" checked>捨て場の点滅</label>
+            <span class="discard-sample" data-ui="discard-sample" aria-hidden="true">表示例</span>
           </div>
         </div>
       </section>
@@ -1082,7 +1084,10 @@ html.eb-fitted body {padding-block:8px}
   const presentation=readCpuStorage(presentationKey);
   let volume=Number.isInteger(presentation?.volume)?Math.max(0,Math.min(100,presentation.volume)):65;
   let gameEffects=presentation?.effects!==false;
-  const reduced=()=>!gameEffects||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=()=>!gameEffects||motionPreference.matches;
+  // 操作案内は配札や得点の演出と独立。保存済みの明示的なオフだけを引き継ぐ。
+  let discardBlink=presentation?.discardBlink!==false;
   let game,nextStarter='you',frame=0,audio=null,master=null,sound=readCpuStorage(soundStorageKey)!==false;
   let tableScale=1;
 
@@ -1225,9 +1230,12 @@ html.eb-fitted body {padding-block:8px}
     write(ui['sound-volume-value'],volume+'%');
     ui['game-effects'].checked=gameEffects;
     root.toggleAttribute('data-no-effects',!gameEffects);
+    ui['discard-blink'].checked=discardBlink;
+    root.toggleAttribute('data-discard-blink',discardBlink);
+    write(ui['discard-sample'],discardBlink?'表示例':'オフ');
   }
   function savePresentation() {
-    writeCpuStorage(presentationKey,{volume,effects:gameEffects});
+    writeCpuStorage(presentationKey,{volume,effects:gameEffects,discardBlink});
   }
   syncSoundButton();
   syncPresentation();
@@ -1244,6 +1252,11 @@ html.eb-fitted body {padding-block:8px}
   };
   ui['game-effects'].onchange=()=>{
     gameEffects=ui['game-effects'].checked;
+    syncPresentation();
+    savePresentation();
+  };
+  ui['discard-blink'].onchange=()=>{
+    discardBlink=ui['discard-blink'].checked;
     syncPresentation();
     savePresentation();
   };
