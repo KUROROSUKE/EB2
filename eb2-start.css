@@ -149,7 +149,7 @@ html.eb-fitted:has(#eb-tally .home:not([hidden])) {overflow:auto}
 #eb-tally:not([data-discard-blink]) [data-ui="discard-zone"] {
   position:relative;isolation:isolate;color:var(--discard-ink);background-color:#fff
 }
-#eb-tally[data-discard-blink] :is([data-discard-cue],.discard-sample)::before {
+#eb-tally[data-discard-blink] :is([data-exchange-assist="discard"] [data-discard-cue],.discard-sample)::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
   /* 背景を縦横２倍にすると四隅は半径の50%に入り、すべて同じピンクになる。 */
   background:radial-gradient(ellipse farthest-corner at center,#ffb5ad 55%,#ffb5ad00 100%) center no-repeat;
@@ -191,12 +191,6 @@ html.eb-fitted:has(#eb-tally .home:not([hidden])) {overflow:auto}
 
 /* 山札の位置に引いた札を表示。案内は４枚の行と同じ幅にする。 */
 #eb-tally .market-row {position:relative}
-#eb-tally .market-heading > :first-child {
-  display:flex;align-items:center;gap:.65em;padding-inline:3px
-}
-#eb-tally .market-heading > :first-child::before,#eb-tally .market-heading > :first-child::after {
-  content:"";flex:1;height:1px;background:color-mix(in srgb,currentColor 28%,transparent)
-}
 #eb-tally [data-ui="draw-heading"] {
   color:var(--muted);white-space:nowrap;font-size:clamp(10px,1.45cqw,15px)
 }
@@ -249,6 +243,516 @@ html.eb-fitted:has(#eb-tally .home:not([hidden])) {overflow:auto}
 #eb-tally [data-drop="hand"].drop-over {background:color-mix(in srgb,var(--action) 16%,var(--felt))}
 #eb-tally .drop-over .hand-slot {background:var(--action);color:var(--on-action);border-style:solid}
 @container(max-width:510px) {
-  #eb-tally .board .market {padding-bottom:13px}
-  #eb-tally[data-phase="draw"] .board .market {padding-bottom:var(--cue-space)}
+  #eb-tally .board .market {padding-bottom:30px}
+}
+
+/* 赤入れ：対戦の状態と次の操作だけを目立たせる。 */
+#eb-tally .market-heading > [data-ui="draw-heading"] {grid-column:2}
+#eb-tally .board .mat-heading {justify-content:flex-end}
+#eb-tally .board .bonus-label {color:light-dark(#754900,#ffe0a0);font-weight:800}
+#eb-tally .bonus-label b {color:light-dark(#966000,#ffc65b)}
+#eb-tally .board .bonus-element .card-face {
+  box-shadow:0 0 0 2px light-dark(#d29e4266,#ffc65b77),0 0 9px #d29e424d
+}
+#eb-tally .board .round-record {
+  flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:clamp(3px,.8cqw,9px);margin-top:3px
+}
+#eb-tally .board-score .round-record .round-mark,
+#eb-tally .round-history .round-mark {
+  display:inline-grid;place-items:center;flex:none;min-width:1.15em;min-height:1.2em;
+  font:700 clamp(12px,1.75cqw,19px)/1 system-ui,sans-serif
+}
+#eb-tally .round-history .round-mark {margin-inline-start:5px}
+#eb-tally .round-mark[data-outcome="win"] {color:light-dark(#855200,#ffd47f)}
+#eb-tally .round-mark[data-outcome="loss"] {color:var(--muted)}
+#eb-tally .round-mark[data-outcome="draw"] {color:var(--ink)}
+#eb-tally .round-mark[data-outcome="pending"] {color:var(--muted);opacity:.63}
+
+/* 読み始めを上下の対戦者名に。手番とCPUの種別は名前より小さく。 */
+#eb-tally .board .seat {
+  grid-template-columns:minmax(0,1fr);justify-items:start;
+  padding-inline-end:clamp(3px,.7cqw,9px);gap:4px
+}
+#eb-tally .board .seat > strong {
+  grid-area:1/1;display:block;box-sizing:border-box;
+  max-width:100%;border-radius:clamp(5px,.8cqw,9px);
+  padding:clamp(4px,.75cqw,9px) clamp(4px,1.1cqw,12px);
+  background:var(--seat-ink);color:light-dark(white,#18231e);
+  font-size:clamp(14px,2.65cqw,29px);font-weight:900;line-height:1.11
+}
+#eb-tally .board .seat .cpu-seat-badge {
+  grid-area:2/1;letter-spacing:.07em;font-weight:800;
+  color:var(--seat-ink);line-height:1.1;padding-inline:3px
+}
+#eb-tally .board .seat .cpu-seat-badge[hidden] {display:none}
+#eb-tally .board .seat .turn-tag {
+  grid-area:3/1;writing-mode:horizontal-tb;justify-self:start;
+  padding:1px 4px;border:1px solid var(--seat-ink);background:transparent;color:var(--seat-ink)
+}
+#eb-tally .board .seat .hint-controls {grid-area:4/1}
+#eb-tally .board-score .score-name {
+  font-size:clamp(13px,1.75cqw,19px);font-weight:850
+}
+@container(max-width:380px) {
+  #eb-tally .board .seat > strong {font-size:clamp(12px,3.75cqw,14px);padding-inline:3px}
+}
+
+/* 操作できない間は、ボタンではなく履歴のくぼみに見せる。 */
+#eb-tally .board .river {
+  grid-template-rows:auto minmax(0,1fr);align-items:start;gap:4px;
+  background:
+    repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#27372b09,#fff0) 6px 7px),
+    color-mix(in srgb,var(--band) 78%,light-dark(#6d756e,#202321));
+  box-shadow:inset 0 1px 2px light-dark(#20291e26,#0004)
+}
+#eb-tally .board .river:not([data-discard-cue]) .discard-head {display:none}
+#eb-tally .board .river:not([data-discard-cue]) ol {grid-row:1}
+#eb-tally .board [data-ui="discard-zone"]:not([data-discard-cue]) {grid-template-rows:auto}
+#eb-tally .board [data-ui="discard-zone"][data-discard-cue] {
+  grid-template-rows:auto minmax(0,1fr);
+  background:white;box-shadow:inset 0 0 0 2px #c0625c
+}
+#eb-tally .board [data-discard-cue] .discard-head {
+  min-height:0;justify-content:center;text-align:center
+}
+#eb-tally .board [data-discard-cue] .discard-prompt {
+  white-space:normal;overflow-wrap:anywhere;font-weight:850
+}
+#eb-tally .board .river .slip:not(.eligible):not(.in-use):not(:focus-visible) {
+  filter:saturate(.05);opacity:.68;box-shadow:none
+}
+#eb-tally .board .river .slip.eligible {outline:2px solid var(--action);outline-offset:1px}
+#eb-tally .board .river .slip:focus-visible {opacity:1;filter:none}
+
+/* Explain why the exchange is needed before activating any card hint. */
+#eb-tally .tutorial-guide .tutorial-intro {
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin-top:2px
+}
+#eb-tally .tutorial-guide .tutorial-intro[hidden] {display:none}
+#eb-tally .tutorial-recipe {
+  flex:1 0 100%;display:flex;align-items:center;gap:clamp(4px,1.2cqw,12px);
+  font:700 clamp(14px,2.35cqw,21px)/1.2 var(--eb2-font)
+}
+#eb-tally .tutorial-recipe > span {
+  min-width:2.4em;min-height:2em;display:inline-grid;place-content:center;
+  background:light-dark(#edf4ff,#263754);border:1px solid light-dark(#afc8f1,#5673a9);
+  border-radius:6px;text-align:center;color:light-dark(#174785,#ccdef9)
+}
+#eb-tally .tutorial-recipe .missing-element {border-style:dashed;border-width:2px;min-width:3.1em}
+#eb-tally .tutorial-recipe .missing-element small {font-size:clamp(8px,1.35cqw,11px);font-weight:700}
+#eb-tally .tutorial-intro > small {font-size:clamp(10px,1.45cqw,14px);color:var(--muted)}
+#eb-tally .tutorial-intro .start-go {
+  min-height:36px;padding:5px 10px;border:0;border-radius:6px;background:var(--action);color:var(--on-action);
+  font-weight:800
+}
+/* A centered, labeled result reads without relying on color, motion or sound. */
+#eb-tally .result-banner[data-result-kind] {
+  --outcome-ink:light-dark(#355271,#d8e9ff);
+  --outcome-panel:light-dark(#eaf3ff,#253e56);
+  width:min(100%,690px);box-sizing:border-box;display:grid;justify-items:center;gap:3px;
+  margin:0 auto clamp(9px,1.9cqw,16px);padding:clamp(9px,2cqw,21px);
+  color:var(--outcome-ink);background:var(--outcome-panel);
+  border:1px solid color-mix(in srgb,var(--outcome-ink) 22%,transparent);border-radius:14px;
+  text-align:center;scroll-margin-top:12px
+}
+#eb-tally .result-banner[data-result-kind="win"] {
+  --outcome-ink:light-dark(#795007,#ffe8a1);--outcome-panel:light-dark(#fff3c9,#513b17)
+}
+#eb-tally .result-banner[data-result-kind="loss"] {
+  --outcome-ink:light-dark(#743c47,#ffdae1);--outcome-panel:light-dark(#fceff1,#4a2a34)
+}
+#eb-tally .result-context {font-weight:800;font-size:clamp(11px,1.6cqw,15px);letter-spacing:.04em}
+#eb-tally .result-banner[data-result-kind] .result-title {
+  font-size:clamp(29px,5.6cqw,55px);font-weight:900;line-height:1.07;margin:0
+}
+#eb-tally .result-art {width:clamp(64px,13cqw,108px);aspect-ratio:120/96}
+#eb-tally .result-art > svg {display:none;width:100%;height:100%}
+#eb-tally [data-result-kind="win"] [data-result-art="win"],
+#eb-tally [data-result-kind="draw"] [data-result-art="draw"],
+#eb-tally [data-result-kind="loss"] [data-result-art="loss"] {display:block}
+#eb-tally .result-caption {font-weight:700;font-size:clamp(11px,1.55cqw,15px)}
+
+/* Guided practice uses a distinct blue, a separate intro and in-place prompts. */
+#eb-tally .board[data-guided-tutorial] {
+  --tutorial-blue:light-dark(#135bd5,#92c1ff);
+  --tutorial-tint:light-dark(#e8f2ff,#172d54);
+  --tutorial-ink:light-dark(#122955,#e4efff);
+}
+#eb-tally .board[data-tutorial-cover] {
+  min-height:min(66svh,460px);display:grid;align-content:center;justify-items:center;
+  padding:clamp(12px,4cqw,34px);background:light-dark(#f6f9ff,#1a2231)
+}
+#eb-tally .board[data-tutorial-cover] > :is(.side,.middle) {display:none}
+#eb-tally .board[data-guided-tutorial] .tutorial-guide {
+  box-sizing:border-box;margin:clamp(10px,2cqw,19px);padding:clamp(8px,1.75cqw,16px);
+  border:2px solid var(--tutorial-blue);border-left-width:7px;border-radius:10px;
+  background:var(--tutorial-tint);color:var(--tutorial-ink);
+  gap:3px 8px;scroll-margin-top:8px;
+}
+#eb-tally .board[data-guided-tutorial] .tutorial-guide strong {
+  font-size:clamp(15px,2.35cqw,25px);font-weight:900;color:var(--tutorial-ink);line-height:1.2
+}
+#eb-tally .board[data-guided-tutorial] .tutorial-guide p {
+  color:var(--tutorial-ink);font-size:clamp(14px,1.9cqw,18px);font-weight:850;line-height:1.45
+}
+#eb-tally .board[data-tutorial-cover] .tutorial-guide {
+  width:min(100%,520px);margin:0;padding:clamp(14px,3cqw,25px);
+  box-shadow:0 9px 22px #1756bc2a;
+}
+#eb-tally .board[data-tutorial-cover] .tutorial-guide strong {
+  font-size:clamp(21px,3.3cqw,32px)
+}
+#eb-tally .tutorial-guide :is(.tutorial-advice,.tutorial-feedback) {
+  grid-column:1/-1;font-size:clamp(11px,1.5cqw,14px);line-height:1.35;font-weight:650
+}
+#eb-tally .tutorial-guide .tutorial-feedback {
+  padding:4px 7px;border-radius:4px;color:var(--tutorial-ink);
+  background:color-mix(in srgb,var(--tutorial-blue) 15%,var(--tutorial-tint))
+}
+#eb-tally .board[data-guided-tutorial] [data-guide="action"] {
+  outline:3px solid var(--tutorial-blue);outline-offset:2px;
+  box-shadow:0 0 0 4px var(--tutorial-tint);z-index:2
+}
+#eb-tally .board[data-guided-tutorial] :is(.hand,.market-cards) > .card-face:not([data-guide="action"]):not(:focus-visible) {
+  filter:saturate(.36);opacity:.74
+}
+#eb-tally .board[data-guided-tutorial] [data-discard-cue] {background:light-dark(#f5f8ff,#263c63);box-shadow:inset 0 0 0 2px var(--tutorial-blue)}
+#eb-tally[data-discard-blink] .board[data-guided-tutorial] [data-discard-cue]::before,
+#eb-tally .board[data-guided-tutorial] .exchange-arrow::after {animation:none!important}
+#eb-tally[data-discard-blink] .board[data-guided-tutorial] [data-discard-cue]::before {display:none}
+#eb-tally .board[data-guided-tutorial] .discard-prompt {color:var(--tutorial-ink)}
+
+/* Bonus and actions: gold for help/scoring; a big blue pill for committing. */
+#eb-tally .board .bonus-element {
+  width:max-content;max-width:100%;box-sizing:border-box;gap:3px;
+  padding:5px clamp(3px,.7cqw,8px);border:1px solid light-dark(#bf7600,#ffbf36);
+  border-radius:10px;background:light-dark(#fff0bb,#46301a);
+  box-shadow:0 2px 0 light-dark(#ae630052,#ffb65344);
+}
+#eb-tally .board .bonus-label {
+  font-size:clamp(9px,1.4cqw,13px);line-height:1.15;color:light-dark(#663900,#ffe7a0);font-weight:900;
+}
+#eb-tally .board .bonus-element .card-face {
+  border:2px solid light-dark(#cc7b00,#ffe481);
+  box-shadow:0 0 0 2px light-dark(#fffdf5,#915714)
+}
+#eb-tally .board .bonus-element .bonus-factor {
+  font:950 clamp(12px,2cqw,20px)/1.05 var(--eb2-font);
+  color:light-dark(#713600,#ffda62);font-variant-numeric:tabular-nums
+}
+#eb-tally .board .seat .hint-toggle {
+  color:#402500;background:#ffde54;border:1px solid #a66b00;border-radius:11px;
+  font-weight:900;box-shadow:0 2px 0 #a66b00;
+}
+#eb-tally .board .seat .hint-toggle[aria-pressed="true"] {
+  background:#754300;color:#fff1a3;border-color:#ffc94a;
+}
+#eb-tally .board .seat .hint-toggle:disabled {background:#fff0b7;color:#675936;box-shadow:none;opacity:.76}
+#eb-tally .board .actions .act[data-key="lock"] {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:54px;min-width:clamp(104px,14.5cqw,158px);padding:6px clamp(11px,1.75cqw,20px);
+  color:white;background:linear-gradient(180deg,#1779de,#164caa);
+  border:2px solid #123878;border-radius:999px;box-shadow:0 4px 0 #113976, inset 0 1px 0 #ffffff77;
+  font-size:clamp(15px,2.1cqw,22px);font-weight:900;line-height:1.12;text-align:center;
+}
+#eb-tally .board .actions .act[data-key="lock"]:enabled:hover {background:linear-gradient(180deg,#1570ca,#11367f)}
+#eb-tally .board .actions .act[data-key="lock"]:disabled {
+  color:light-dark(#56616f,#b7c3d7);background:light-dark(#e6ebf2,#313a4a);
+  border-color:light-dark(#bcc7d6,#556784);box-shadow:none;opacity:1;cursor:default;
+}
+#eb-tally .board :is(.hint-toggle,[data-key="lock"]):focus-visible {
+  outline:3px solid light-dark(#101e48,#f3f7ff);outline-offset:3px;
+}
+
+/* Enamel, gold trim and a deep navy edge echo the actual title logo. */
+#eb-tally .result-banner[data-result-kind] {
+  --result-enamel:#43d5ff;
+  --result-glint:#e6f9ff;
+  --result-ray:#1587e01b;
+  --outcome-ink:#f0f7ff;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 24%,#244d85,transparent 70%),
+    repeating-conic-gradient(from -8deg at 50% 45%,var(--result-ray) 0 11deg,transparent 11deg 21deg),#101d3c;
+  border:2px solid #eec05b;border-radius:20px;
+  box-shadow:0 3px 0 #15264b, inset 0 0 0 3px #183765;
+  gap:5px;padding:clamp(12px,2.7cqw,26px);
+}
+#eb-tally .result-banner[data-result-kind="win"] {
+  --result-enamel:#ffcf36;--result-ray:#ffce4b20;--result-glint:#fff6bf;
+}
+#eb-tally .result-banner[data-result-kind="loss"] {
+  --result-enamel:#ff839a;--result-ray:#fd4a6617;--result-glint:#ffe4eb;
+}
+#eb-tally .result-banner[data-result-kind] .result-title {
+  z-index:1;color:var(--result-enamel);font-size:clamp(36px,7.5cqw,72px);letter-spacing:.08em;
+  border-radius:5px;padding:.05em .08em .1em .16em;
+  -webkit-text-stroke:clamp(3px,.55cqw,7px) #081733;paint-order:stroke fill;
+  text-shadow:0 -2px 0 var(--result-glint),0 4px 0 #081733,0 6px 0 #bf8438;
+}
+#eb-tally .result-banner[data-result-kind] .result-title:focus-visible {outline:2px solid #fff1b1}
+#eb-tally .result-banner[data-result-kind] .result-art {
+  color:var(--result-enamel);filter:drop-shadow(0 2px 0 #081733) drop-shadow(0 0 7px var(--result-ray));
+}
+#eb-tally .result-banner .result-context {
+  background:#081733c9;color:#f4f8ff;border:1px solid #7391b3;padding:3px 9px;border-radius:999px;
+}
+#eb-tally .result-banner .result-caption {
+  z-index:1;color:#fff;background:#081733d9;padding:3px 8px;border-radius:5px;
+}
+#eb-tally .result-banner .victory-particles {
+  z-index:0;overflow:hidden;pointer-events:none;
+}
+#eb-tally .result-banner .victory-particles span {border-radius:1.5px;box-shadow:0 0 3px #ffffff63}
+
+/* Every required card gets an unmistakable rim and two brief gleams. */
+#eb-tally .card-face.hint-target {
+  position:relative;isolation:isolate;outline:2px solid light-dark(#a15e00,#ffdd6a);outline-offset:2px;
+  box-shadow:0 0 0 2px #ffdc55,0 0 11px #efad38a8;
+}
+#eb-tally .card-face.hint-target::before {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 32%,#fff5b9b0 45%,#fff 50%,#fff6c5a3 56%,transparent 68%);
+  background-size:275% 100%;opacity:0;
+  animation:eb-hint-gleam 1.23s ease-out both
+}
+#eb-tally .card-face.hint-target::after {
+  content:"✦";position:absolute;right:-.14em;top:-.25em;z-index:1;pointer-events:none;
+  color:#ffdd59;font:900 clamp(17px,3cqw,27px)/1 system-ui,sans-serif;
+  text-shadow:0 1px 3px #6d3600,0 0 2px #6d3600;
+}
+#eb-tally .card-face.hint-target:focus-visible {outline:3px solid light-dark(#161d4a,#e9f3ff)}
+@keyframes eb-hint-gleam {
+  0%,51% {background-position:100% 0;opacity:0}
+  12%,65% {opacity:.92}
+  41%,100% {background-position:0 0;opacity:0}
+}
+#eb-tally .hand-hint-instruction {
+  margin:4px 0 0;padding:4px 6px;border:1px solid light-dark(#b77b13,#e0aa47);border-radius:6px;
+  background:light-dark(#fff1ba,#4a3216);color:light-dark(#543307,#fff0bc);
+  font-size:clamp(11px,1.55cqw,15px);font-weight:800;line-height:1.35;overflow-wrap:anywhere
+}
+@media (prefers-reduced-motion:reduce) {
+  #eb-tally .board .river[data-discard-cue]::before,
+  #eb-tally .card-face.hint-target::before {animation:none!important}
+}
+#eb-tally[data-no-effects] .card-face.hint-target::before {animation:none!important}
+
+/* Guidance never occupies a grid row or points at one candidate. */
+#eb-tally .board {position:relative}
+#eb-tally .board .market {padding-bottom:30px}
+#eb-tally .board .market-heading {min-block-size:1.4em}
+#eb-tally .exchange-arrow {justify-content:center}
+#eb-tally .exchange-arrow::before,#eb-tally .exchange-arrow::after,
+#eb-tally [data-ui="take-prompt"]::after {content:none}
+#eb-tally .board .river .discard-head {position:absolute;top:6px;inset-inline:4px;min-height:0}
+#eb-tally .board .river {position:relative;grid-template-rows:minmax(0,1fr);padding-top:25px}
+#eb-tally .board .market-play {
+  position:relative;align-self:stretch;align-content:center;min-block-size:82px;min-inline-size:0;
+}
+@container (min-width:511px) and (max-width:620px) {
+  #eb-tally .board .market-play {min-block-size:136px}
+}
+#eb-tally .board .action-status {min-width:0}
+#eb-tally .board .exchange-bubble {
+  position:absolute;z-index:4;pointer-events:none;box-sizing:border-box;
+  color:#fff;background:#134d88;border:1px solid #b7e0ff;border-radius:9px;
+  font-weight:850;line-height:1.35;text-align:center;
+  font-size:clamp(11px,1.65cqw,16px);padding:5px 7px;
+  box-shadow:0 3px 8px #14284045;
+}
+#eb-tally .board .take-bubble {inset-inline:2px;top:50%;translate:0 -50%}
+#eb-tally .board .discard-bubble {
+  background:#813831;border-color:#ffd2c5;
+  inset-inline:3px;top:50%;translate:0 -25%;padding-inline:2px;
+}
+#eb-tally [data-exchange-assist="discard"] .player .hand::after,
+#eb-tally [data-exchange-assist="take"] .market-cards::after {
+  content:"";position:absolute;inset:-4px;pointer-events:none;border:2px solid currentColor;border-radius:11px;
+  box-shadow:0 0 0 2px light-dark(#fff,#234466);z-index:2;
+  color:light-dark(#1561ac,#b1e0ff)
+}
+#eb-tally [data-exchange-assist="discard"] .player .hand::after {color:light-dark(#9b4037,#ffb4a8)}
+#eb-tally .market-cards {position:relative}
+#eb-tally [data-exchange-assist="take"] .hand-slot {background:#135bb0;color:white;border-color:#0e3f79}
+
+#eb-tally .board .hand-hint-instruction {
+  position:absolute;z-index:3;pointer-events:none;margin:0;inset:auto 5px 5px;
+  width:max-content;max-width:calc(100% - 10px);
+}
+#eb-tally .board .mat:has(.hand-hint-instruction:not([hidden])) .materials .empty {visibility:hidden}
+#eb-tally .board[data-guided-tutorial]:not([data-tutorial-cover]) .tutorial-guide {
+  position:absolute;z-index:4;box-sizing:border-box;inset:auto 4px 4px auto;
+  width:min(calc(100% - 8px),460px);margin:0;padding:5px 7px;gap:1px 5px;
+  grid-template-columns:minmax(0,1fr) auto;pointer-events:none;
+}
+#eb-tally .board[data-guided-tutorial]:not([data-tutorial-cover]) .tutorial-guide :is(strong,p,small) {
+  font-size:clamp(10px,1.4cqw,14px);line-height:1.28;overflow-wrap:anywhere;
+}
+#eb-tally .board[data-guided-tutorial]:not([data-tutorial-cover]) .tutorial-guide .alt {
+  min-height:27px;line-height:1;font-size:10px;padding:2px 4px;pointer-events:auto;
+}
+#eb-tally .board[data-guided-tutorial]:not([data-tutorial-cover]) .tutorial-guide .tutorial-feedback {
+  position:absolute;inset:auto 0 calc(100% + 2px);background:var(--tutorial-tint);
+  border:1px solid var(--tutorial-blue);box-shadow:0 1px 4px #14284045;
+}
+/* Keep seat geometry when the hand changes phase and the hint is unavailable. */
+#eb-tally .board .seat .hint-controls[hidden] {display:grid!important;visibility:hidden}
+#eb-tally .board .seat .turn-tag {display:block;visibility:hidden}
+#eb-tally:is([data-phase="turn"],[data-phase="draw"],[data-phase="reply"]) .player .turn-tag,
+#eb-tally[data-phase="cpu"] .opponent .turn-tag {visibility:visible}
+
+/* Original line icons, sized with the existing menu labels. */
+#eb-tally .home-links button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.38em;
+}
+#eb-tally .home-links .home-link-icon {
+  flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round
+}
+
+/* Warm victory, amber draw, cool defeat. Each keeps its written outcome. */
+#eb-tally .result-banner[data-result-kind] {
+  --result-enamel:#ffd76a;--result-glint:#fff4c5;--result-ray:#ffdb6638;
+  background:radial-gradient(ellipse at 50% 27%,#fff6bf,transparent 78%),
+    repeating-conic-gradient(from -8deg at 50% 45%,var(--result-ray) 0 10deg,transparent 10deg 21deg),#b66a1b;
+}
+#eb-tally .result-banner[data-result-kind="win"] {
+  --result-enamel:#fff082;--result-glint:#fffbe5;--result-ray:#ffec9950;
+  background:radial-gradient(ellipse at 51% 24%,#fff9bd,transparent 65%),
+    repeating-conic-gradient(from -9deg at 50% 46%,var(--result-ray) 0 10deg,transparent 10deg 19deg),
+    linear-gradient(145deg,#ffb452 0%,#f77836 62%,#e84f55 100%);
+  border-color:#cc6624;box-shadow:0 3px 0 #9d351b,inset 0 0 0 3px #fff2b4;
+}
+#eb-tally .result-banner[data-result-kind="loss"] {
+  --result-enamel:#b6ddff;--result-glint:#ebf8ff;--result-ray:#74aafa22;
+  background:radial-gradient(ellipse at 50% 17%,#54789c,transparent 72%),
+    repeating-conic-gradient(from -8deg at 50% 45%,var(--result-ray) 0 11deg,transparent 11deg 21deg),#172b4b;
+  border-color:#9ebad5;box-shadow:0 3px 0 #102344,inset 0 0 0 3px #446489;
+}
+#eb-tally .result-banner[data-result-kind="loss"] .result-title {transform:rotate(-6deg) translateY(3px)}
+#eb-tally .result-banner[data-result-kind="win"] .result-title {
+  font-size:clamp(42px,8.4cqw,85px);
+  -webkit-text-stroke-color:#75270d;
+  text-shadow:0 -2px 0 #fff,0 4px 0 #75270d,0 7px 0 #ba541b;
+}
+#eb-tally .result-banner[data-result-kind="win"] .result-art {
+  color:#fff9c0;filter:drop-shadow(0 2px 0 #86340d) drop-shadow(0 0 8px #fff2a2)
+}
+#eb-tally .result-banner[data-result-kind="win"] :is(.result-context,.result-caption) {
+  background:#69250cf2;color:#fff8dd;border-color:#ffc998
+}
+#eb-tally .result-banner[data-result-kind="draw"] :is(.result-context,.result-caption) {
+  background:#613b08f2;color:#fff8d9;border-color:#ffe6a5
+}
+#eb-tally .result-banner .victory-particles span.victory-spark {
+  width:clamp(10px,2.6cqw,26px);aspect-ratio:1;background:currentColor;box-shadow:none;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+
+/* Keep the hand number and the declaration threshold next to the action. */
+#eb-tally .board .market-play {
+  grid-template-rows:2.65rem minmax(54px,auto) 1.75rem;min-block-size:0;gap:3px;
+}
+#eb-tally .board .market-play .turn-progress {
+  grid-row:1;display:grid;justify-items:center;align-content:center;line-height:1.22;
+  min-width:0;width:100%;padding:2px 1px;box-sizing:border-box;text-align:center;
+  color:light-dark(#253b55,#e6f2ff);font-size:clamp(10px,1.38cqw,14px);
+}
+#eb-tally .board .turn-progress strong {
+  font-size:clamp(12px,1.72cqw,18px);font-weight:900;
+}
+#eb-tally .board .turn-progress span {font-weight:800;color:light-dark(#70420c,#ffdc8c)}
+#eb-tally .board .turn-progress[data-unlocked] span {color:light-dark(#165944,#b0f1cb)}
+#eb-tally .board .market-play .actions {grid-row:2}
+#eb-tally .board .market-play .action-status {grid-row:3;font-size:clamp(10px,1.4cqw,14px);line-height:1.25}
+#eb-tally .board .market-play .take-bubble {top:calc(2.65rem + 29px)}
+@container (min-width:511px) and (max-width:620px) {
+  #eb-tally .board .market-play {grid-template-rows:2.65rem 104px 1.75rem}
+  #eb-tally .board .market-play .take-bubble {top:calc(2.65rem + 54px)}
+}
+#eb-tally .board[data-guided-tutorial] .market-play {grid-template-rows:0 54px 0}
+#eb-tally .board[data-guided-tutorial] .market-play .take-bubble {top:50%}
+
+/* A result card reads as name, formula, used elements, then the model. */
+#eb-tally .ebs-duel .ebs-who {font-size:clamp(11px,1.9cqw,16px);font-weight:850;text-align:center}
+#eb-tally .ebs-duel .ebs-rolecase {
+  width:min(100%,255px);height:clamp(202px,41cqw,247px);
+}
+#eb-tally .ebs-duel .ebs-rolepaper {justify-content:flex-start;gap:3px;padding:9px 7px 7px}
+#eb-tally .ebs-rolepaper .ebs-rolename {
+  width:100%;font-size:clamp(17px,3.7cqw,29px);font-weight:900;line-height:1.16;overflow-wrap:anywhere;
+  color:var(--side-label);background:var(--side-surface);border-radius:4px;padding:4px 3px;margin:0;
+}
+#eb-tally .ebs-rolepaper button.ebs-formula {font-size:clamp(14px,2.5cqw,21px);font-weight:800;line-height:1.17}
+#eb-tally .ebs-rolepaper .ebs-recipe {
+  display:flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap;width:100%;min-width:0;
+}
+#eb-tally .ebs-recipe .recipe-element {
+  display:inline-flex;align-items:baseline;gap:1px;padding:2px 3px;line-height:1.1;font-weight:800;
+  color:var(--recipe-color,#263d69);background:var(--recipe-paper,#e8f0ff);
+  border:1px solid currentColor;border-radius:4px;font-size:clamp(11px,2cqw,16px)
+}
+#eb-tally .ebs-recipe .recipe-element small {font-size:.78em}
+#eb-tally .ebs-rolepaper .ebs-model {
+  margin-top:auto;width:min(100%,clamp(72px,19cqw,110px));min-height:0
+}
+#eb-tally .ebs-rolepaper .has-model canvas {max-height:68px;object-fit:contain}
+@container (max-width:510px) {
+  #eb-tally .board:not([data-guided-tutorial]) .market-play {
+    grid-template-rows:20px 54px 16px;gap:2px;
+  }
+  #eb-tally .board .market-play .turn-progress {
+    display:flex;justify-content:center;align-items:center;gap:5px;padding:0;
+    font-size:clamp(9px,2.6cqw,12px);
+  }
+  #eb-tally .board .turn-progress strong {font-size:clamp(11px,3cqw,14px)}
+  #eb-tally .board .market-play .take-bubble {top:calc(20px + 29px)}
+}
+#eb-tally .ebs-rolepaper .ebs-rolename {font-size:clamp(20px,4.7cqw,34px)}
+#eb-tally .ebs-recipe .recipe-element {font-size:clamp(12px,2.15cqw,17px)}
+
+/* Three ranges remain visible at once, including on the narrow start screen. */
+#eb-tally .course-scopes {grid-template-columns:repeat(3,minmax(0,1fr))}
+#eb-tally .course-scopes button {
+  font-size:clamp(11px,1.75cqw,15px);line-height:1.22;white-space:normal;text-wrap:balance;
+}
+@container (max-width:460px) {
+  #eb-tally .course-scopes {gap:4px}
+  #eb-tally .course-scopes button {padding-inline:2px}
+}
+@container (max-width:460px) {
+  #eb-tally .course-scopes [data-scope="unfiltered"] {white-space:nowrap}
+  #eb-tally .course-scopes [data-scope="unfiltered"][aria-pressed=true]::before {content:none}
+}
+
+#eb-tally .name-quiz {
+  width:min(calc(100% - 20px),660px);max-height:calc(100dvh - 16px);
+  overflow-y:auto;padding:clamp(12px,3cqw,24px);
+  background:var(--shared);color:var(--ink);border:2px solid var(--action);
+  border-radius:14px;box-shadow:0 12px 40px var(--shade);
+}
+#eb-tally .name-quiz::backdrop {background:#10251ccb}
+#eb-tally .name-quiz h2 {font-size:clamp(19px,3cqw,27px);margin:0 0 4px}
+#eb-tally .quiz-questions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:9px;margin-block:9px}
+#eb-tally .quiz-field {
+  box-sizing:border-box;min-width:0;margin:0;padding:4px 8px 7px;background:var(--felt);
+  border:1px solid var(--edge);border-radius:8px
+}
+#eb-tally .quiz-field legend {font-weight:900;padding:0 4px}
+#eb-tally .quiz-rule {font-size:12px;font-weight:750;color:var(--muted);margin:0 0 5px}
+#eb-tally .quiz-field .ebs-recipe {display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
+#eb-tally .quiz-options {display:grid;gap:3px}
+#eb-tally .quiz-option {
+  display:flex;align-items:center;gap:6px;min-height:35px;padding:2px 6px;
+  border:1px solid var(--edge);border-radius:6px;font-size:clamp(12px,1.7cqw,15px);cursor:pointer;overflow-wrap:anywhere
+}
+#eb-tally .quiz-option:has(input:checked) {
+  box-shadow:inset 0 0 0 1px var(--action);
+  background:color-mix(in srgb,var(--action) 13%,var(--felt))
+}
+#eb-tally .name-quiz [data-ui="quiz-submit"] {width:100%;margin-top:3px}
+#eb-tally .quiz-summary {
+  width:var(--result-width);margin:7px auto;padding:7px 8px;border:1px solid var(--edge);
+  border-radius:8px;background:var(--shared);text-align:center;font-weight:750;
+  font-size:clamp(11px,1.65cqw,15px);overflow-wrap:anywhere
 }

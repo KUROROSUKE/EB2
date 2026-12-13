@@ -55,10 +55,11 @@
       matchup: pair.map((role, index) => affinity(role, pair[1 - index]))
     };
   }
-  function roundScores(pair, element, caller, kind, passed, profiles) {
+  function roundScores(pair, element, caller, kind, passed, profiles, quiz = []) {
     const {familiarities, bonuses, discoveries, hints, fusion, response, matchup} = scoreFactors(pair, element, caller, kind, passed, profiles);
     return pair.map((role, index) => Math.round(
-      role.points * familiarities[index] * bonuses[index] * discoveries[index] * hints[index] * fusion[index] * response[index] * matchup[index]
+      role.points * familiarities[index] * bonuses[index] * discoveries[index] * hints[index] * fusion[index] * response[index] * matchup[index] *
+      (quiz[index]?.other===true ? 1.2 : 1) * (quiz[index]?.own===false ? 1/1.2 : 1)
     ));
   }
   function finalMargin(pair, element, caller, kind, passed, profiles) {
