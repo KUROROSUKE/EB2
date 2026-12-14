@@ -612,6 +612,10 @@ html.eb-fitted body {padding-block:8px}
   position:absolute;left:50%;top:50%;font:700 17px/1 var(--eb2-font);opacity:0;
 }
 #eb-tally [data-ui="online-status"][data-error] {color:var(--error)}
+#eb-tally .hand-audit-disclosure {font-size:.88em;line-height:1.55;color:var(--muted,#526259)}
+#eb-tally .hand-audit-summary {margin:10px auto;padding:8px 12px;max-width:34em;border-radius:10px;background:#e6f3f1;color:#185b52;font-size:clamp(12px,1.35cqw,15px);line-height:1.5;text-align:center}
+#eb-tally .hand-audit-summary[data-state="mismatch"],
+#eb-tally .hand-audit-summary[data-state="incomplete"] {background:#fff1d9;color:#78491a}
 [data-ui="load-status"][data-error] {color:var(--error)}
 #eb-tally .screen-reader-text {
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
@@ -685,7 +689,7 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .board .inner-layout {padding-block:4px}
 }
 </style>
-  <link rel="stylesheet" href="./eb2-start.css?v=22">
+  <link rel="stylesheet" href="./eb2-start.css?v=23">
   <div class="game-table" data-ui="table">
     <dialog class="panel-dialog dictionary-dialog" data-ui="dictionary" data-page="list" aria-labelledby="eb-dictionary-title">
       <header>
@@ -717,6 +721,7 @@ html.eb-fitted body {padding-block:8px}
         <div class="join-row"><input id="eb-room-id" data-ui="join-id" maxlength="80" autocomplete="off" spellcheck="false">
           <button type="submit" class="alt" data-ui="join-room">参加</button></div>
       </form>
+      <p class="hand-audit-disclosure">対戦中に手札の確認用ハッシュを送り、全3ラウンド終了後に手札の記録と乱数を相手と共有して照合します。</p>
       <p role="status" data-ui="online-status"></p>
       <div class="join-row" data-ui="room-code-row" hidden>
         <output data-ui="room-code"></output><button type="button" class="alt" data-ui="copy-room">コピー</button>
@@ -1035,6 +1040,7 @@ html.eb-fitted body {padding-block:8px}
       </div>
       <p class="cpu-learning-note" data-ui="cpu-learning-note" hidden></p>
       <p class="quiz-summary" data-ui="quiz-summary" hidden></p>
+      <p class="hand-audit-summary" data-ui="hand-audit-status" role="status" aria-live="polite" hidden></p>
       <section class="ebs-show" data-ui="show" aria-label="役の公開" hidden>
       <div class="ebs-duel">
         <div class="ebs-duelists">
@@ -1082,6 +1088,7 @@ html.eb-fitted body {padding-block:8px}
   <script src="./element-battle-cpu.js?v=20"></script>
   <script src="./element-battle-learning.js"></script>
   <script src="./element-battle-match.js"></script>
+  <script src="./element-battle-hand-audit.js?v=23"></script>
   <script>
 (() => {
   'use strict';
@@ -2526,7 +2533,7 @@ const CrystalCIF = (() => {
     slot.removeAttribute('aria-hidden');
     slot.replaceChildren(viewer);
   }
-  const roomProtocol='element-battle-v22-advanced-quiz';
+  const roomProtocol='element-battle-v23-hand-audit';
   let onlineSession=null, peerLoading;
   const onlineActive=()=>Boolean(onlineSession?.view);
   function makeOnlineTable(round,rounds=[]) {
@@ -2723,15 +2730,30 @@ const CrystalCIF = (() => {
       if (previous?.phase!==game.phase && game.phase==='reply') focusReply();
     }
   }
-  function sendRoomView(session) {
-    if (!session.channel.open) return;
-    session.channel.send({type:'view',view:onlineView(session.table,1)});
-    paintOnlineView(onlineView(session.table,0));
+  function roomQueue(session,action) {
+    session.queue=(session.queue??Promise.resolve()).then(async()=>{
+      if (onlineSession===session&&session.channel?.open) await action();
+    }).catch(()=>roomError(session,'対戦データの確認中に通信エラーが発生しました。'));
+    return session.queue;
   }
-  function acceptOnlineAction(session,seat,message) {
+  async function sendRoomView(session) {
+    if (!session.channel.open) return;
+    const own=onlineView(session.table,0);
+    await session.audit.observe(own,session.table.players[1].hand);
+    if (onlineSession!==session||!session.channel.open) return;
+    session.channel.send({type:'view',view:onlineView(session.table,1)});
+    paintOnlineView(own);
+    session.audit.finish(own);
+    renderHandAudit();
+  }
+  async function acceptOnlineAction(session,seat,message) {
     const table=session.table;
     if (message.round!==table.round) {
-      if (seat===1&&session.channel.open) session.channel.send({type:'view',view:onlineView(table,1)});
+      if (seat===1&&session.channel.open) await sendRoomView(session);
+      return;
+    }
+    if (seat===1&&!session.audit.requireCommit(table.round,table.players[1].turns)) {
+      if (session.channel.open) session.channel.send({type:'retry'});
       return;
     }
     if (message.kind==='next-round'||message.kind==='rematch') {
@@ -2740,13 +2762,13 @@ const CrystalCIF = (() => {
         if (table.ready.every(Boolean)) {
           session.table=makeOnlineTable(table.round+1,Match.nextRounds(table.rounds));
         }
-        sendRoomView(session);
+        await sendRoomView(session);
       } else if (seat===1&&session.channel.open) {
         session.channel.send({type:'retry'});
       }
       return;
     }
-    if (updateOnlineTable(table,seat,message.kind,message.value)) sendRoomView(session);
+    if (updateOnlineTable(table,seat,message.kind,message.value)) await sendRoomView(session);
     else if (seat===1&&session.channel.open) session.channel.send({type:'retry'});
   }
   function sendOnlineAction(kind,value) {
@@ -2754,8 +2776,13 @@ const CrystalCIF = (() => {
     if (!onlineActive()) return false;
     if (session.pending||!session.channel?.open) return true;
     const message={type:'action',round:session.view.round,kind,value};
-    if (session.host) acceptOnlineAction(session,0,message);
-    else {
+    if (session.host) {
+      session.pending=true;
+      roomQueue(session,async()=>{
+        await acceptOnlineAction(session,0,message);
+        if (onlineSession===session) {session.pending=false;renderExchangeGuide();renderQuiz();}
+      });
+    } else {
       session.pending=true;
       renderExchangeGuide();
       try {session.channel.send(message);} catch {roomError(session,'手を送信できませんでした。');}
@@ -2787,9 +2814,11 @@ const CrystalCIF = (() => {
     onlineSession=null;
     if (session) {
       clearTimeout(session.timer);
+      session.audit?.close();
       session.channel?.close();session.peer?.destroy();
     }
     ui['room-code-row'].hidden=true;
+    ui['hand-audit-status'].hidden=true;
     ui['join-form'].hidden=false;
     ui['online-leave'].hidden=true;
     if (wasPlaying&&resumeCpu) newRound();
@@ -2803,6 +2832,13 @@ const CrystalCIF = (() => {
   }
   function bindRoomChannel(session,channel) {
     session.channel=channel;
+    session.audit=ElementBattleHandAudit.make({
+      room:session.host?session.peer.id:session.roomId,seat:session.host?0:1,
+      handSize,maxTurns:turnLimit,roundsPerGame:Match.roundsPerGame,
+      validCard:card=>typeof card==='string'&&Object.hasOwn(deckCounts,card),
+      send:message=>{if (onlineSession===session&&channel.open) channel.send(message);},
+      onChange:()=>{if (onlineSession===session) {renderHandAudit();syncNextRoundButton();}}
+    });
     let started=false;
     const opened=()=>{
       if (started||onlineSession!==session) return;
@@ -2811,27 +2847,43 @@ const CrystalCIF = (() => {
       write(ui['online-status'],'対戦相手と接続しました。');
       write(ui['online-leave'],'ひとりで対戦へ戻る');
       if (ui.lobby.open) ui.lobby.close();
-      if (session.host) {session.table=makeOnlineTable(1);sendRoomView(session);}
+      if (session.host) {session.table=makeOnlineTable(1);roomQueue(session,()=>sendRoomView(session));}
     };
     channel.on('open',opened);
     channel.on('close',()=>roomError(session,'相手との接続が終了しました。'));
     channel.on('error',()=>roomError(session,'相手との通信に失敗しました。'));
     channel.on('data',message=>{
       if (onlineSession!==session||!message||typeof message!=='object') return;
-      if (session.host&&message.type==='action'&&session.table) acceptOnlineAction(session,1,message);
-      if (!session.host&&message.type==='view') paintOnlineView(message.view);
-      if (!session.host&&message.type==='retry') {session.pending=false;renderExchangeGuide();renderQuiz();}
+      roomQueue(session,async()=>{
+        if (typeof message.type==='string'&&message.type.startsWith('hand-audit-')) {
+          await session.audit.receive(message);return;
+        }
+        if (session.host&&message.type==='action'&&session.table) await acceptOnlineAction(session,1,message);
+        if (!session.host&&message.type==='view') {
+          await session.audit.observe(message.view);
+          if (onlineSession!==session) return;
+          paintOnlineView(message.view);
+          if (session.view===message.view) session.audit.finish(message.view);
+          renderHandAudit();
+        }
+        if (!session.host&&message.type==='retry') {session.pending=false;renderExchangeGuide();renderQuiz();}
+      });
     });
     if (channel.open) opened();
   }
   async function startRoom(host,roomId='') {
+    if (!ElementBattleHandAudit.supported()) {
+      write(ui['online-status'],'友達対戦の手札確認にはHTTPS対応のブラウザが必要です。');
+      ui['online-status'].setAttribute('data-error','');
+      return;
+    }
     if (!host&&!/^EB3-[a-zA-Z0-9_-]{6,70}$/.test(roomId)) {
       ui['online-status'].setAttribute('data-error','');
       write(ui['online-status'],'相手の対戦IDを入力してください。');return;
     }
     ui['online-status'].removeAttribute('data-error');
     leaveOnline();
-    const session=onlineSession={host,peer:null,channel:null,view:null,table:null,pending:false};
+    const session=onlineSession={host,roomId,peer:null,channel:null,view:null,table:null,pending:false};
     ui['join-form'].hidden=true;
     ui['online-leave'].hidden=false;
     write(ui['online-leave'],'接続を取り消す');
@@ -3871,14 +3923,33 @@ const CrystalCIF = (() => {
     if (game.tutorial) return 'コース選択へ';
     return Match.complete(game.rounds)?'もう1ゲーム':'次のラウンドへ';
   }
+  function matchAuditState() {
+    const view=onlineSession?.view;
+    return view?.phase==='result'&&Match.complete(view.rounds)?
+      onlineSession.audit?.status(view.round)??'incomplete':'hidden';
+  }
+  function renderHandAudit() {
+    const status=matchAuditState(),node=ui['hand-audit-status'];
+    node.hidden=status==='hidden';
+    if (node.hidden) return;
+    node.dataset.state=status;
+    const messages={
+      idle:'手札の照合を準備中…',waiting:'対戦後の手札を照合中…',
+      verified:'手札の照合：一致。先に受け取った記録と一致しました。',
+      mismatch:'手札の照合：不一致。受け取った記録を確認できませんでした。',
+      incomplete:'手札の照合：未確認。照合に必要な記録が届かなかったか、不足しています。'
+    };
+    write(node,messages[status]);
+  }
   function syncNextRoundButton() {
     if (game?.phase!=='result') return;
     const advance=elementFor('replay');
     if (!advance) return;
-    const waiting=Boolean(onlineSession?.view?.ready);
+    const auditing=['idle','waiting'].includes(matchAuditState());
+    const waiting=auditing||Boolean(onlineSession?.view?.ready);
     const wasFocused=document.activeElement===advance;
     advance.disabled=waiting;
-    write(advance,waiting?'相手を待っています…':nextRoundLabel());
+    write(advance,auditing?'手札を照合中…':waiting?'相手を待っています…':nextRoundLabel());
     if (waiting&&wasFocused) (elementFor('result-home')??ui['result-title']).focus({preventScroll:true});
   }
   function playNextRound() {
