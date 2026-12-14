@@ -693,7 +693,7 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .board .inner-layout {padding-block:4px}
 }
 </style>
-  <link rel="stylesheet" href="./eb2-start.css?v=24">
+  <link rel="stylesheet" href="./eb2-start.css?v=25">
   <div class="game-table" data-ui="table">
     <dialog class="panel-dialog dictionary-dialog" data-ui="dictionary" data-page="list" aria-labelledby="eb-dictionary-title">
       <header>
@@ -2543,7 +2543,7 @@ const CrystalCIF = (() => {
     slot.replaceChildren(viewer);
   }
   const roomProtocol='element-battle-v23-hand-audit';
-  const validRoomId=id=>typeof id==='string'&&/^EB3-[a-zA-Z0-9_-]{6,70}$/.test(id);
+  const validRoomId=id=>typeof id==='string'&&/^EB[23]-[a-zA-Z0-9_-]{6,70}$/.test(id);
   function clearRoomQR() {
     ui['room-qr'].hidden=true;
     ui['room-qr-image'].removeAttribute('src');
@@ -2934,7 +2934,7 @@ const CrystalCIF = (() => {
     try {
       const Peer=await peerLibrary();
       if (onlineSession!==session) return;
-      const id=host?'EB3-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>n.toString(16).padStart(2,'0')).join(''):undefined;
+      const id=host?'EB2-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>n.toString(16).padStart(2,'0')).join(''):undefined;
       const peer=session.peer=id?new Peer(id):new Peer();
       const fingerprint=roomFingerprint();
       peer.on('connection',channel=>{
