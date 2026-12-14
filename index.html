@@ -512,6 +512,10 @@ html.eb-fitted body {padding-block:8px}
 #eb-tally .lobby-dialog form {display:grid;gap:6px;justify-items:start}
 #eb-tally .lobby-dialog form .join-row {width:100%}
 #eb-tally [data-ui="room-code"] {font-family:var(--eb2-font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}
+#eb-tally .room-qr {display:grid;justify-items:center;gap:6px;margin:6px auto 12px;text-align:center;color:var(--ink)}
+#eb-tally .room-qr[hidden] {display:none}
+#eb-tally .room-qr p {font-size:14px;font-weight:700;margin:0}
+#eb-tally .room-qr img {box-sizing:border-box;display:block;width:min(100%,168px);height:auto;background:#fff;border:1px solid var(--edge);border-radius:8px;aspect-ratio:1}
 #eb-tally .dictionary-detail a {color:var(--action)}
 @media(max-width:650px) {
   #eb-tally .dictionary-dialog {width:calc(100% - 14px);height:calc(100dvh - 14px)}
@@ -689,7 +693,7 @@ html.eb-fitted body {padding-block:8px}
   #eb-tally .board .inner-layout {padding-block:4px}
 }
 </style>
-  <link rel="stylesheet" href="./eb2-start.css?v=23">
+  <link rel="stylesheet" href="./eb2-start.css?v=24">
   <div class="game-table" data-ui="table">
     <dialog class="panel-dialog dictionary-dialog" data-ui="dictionary" data-page="list" aria-labelledby="eb-dictionary-title">
       <header>
@@ -725,6 +729,10 @@ html.eb-fitted body {padding-block:8px}
       <p role="status" data-ui="online-status"></p>
       <div class="join-row" data-ui="room-code-row" hidden>
         <output data-ui="room-code"></output><button type="button" class="alt" data-ui="copy-room">コピー</button>
+      </div>
+      <div class="room-qr" data-ui="room-qr" hidden>
+        <p>スマホのカメラで読み取って参加</p>
+        <img data-ui="room-qr-image" width="168" height="168" alt="友達対戦の招待QRコード">
       </div>
       <button type="button" class="alt" data-ui="online-leave" hidden>接続を取り消す</button>
       <button type="button" class="alt start-room-back" data-ui="room-guide-back">← 遊び方に戻る</button>
@@ -1089,6 +1097,7 @@ html.eb-fitted body {padding-block:8px}
   <script src="./element-battle-learning.js"></script>
   <script src="./element-battle-match.js"></script>
   <script src="./element-battle-hand-audit.js?v=23"></script>
+  <script src="./qrcode-generator-1.4.4.js"></script>
   <script>
 (() => {
   'use strict';
@@ -2534,6 +2543,38 @@ const CrystalCIF = (() => {
     slot.replaceChildren(viewer);
   }
   const roomProtocol='element-battle-v23-hand-audit';
+  const validRoomId=id=>typeof id==='string'&&/^EB3-[a-zA-Z0-9_-]{6,70}$/.test(id);
+  function clearRoomQR() {
+    ui['room-qr'].hidden=true;
+    ui['room-qr-image'].removeAttribute('src');
+  }
+  function showRoomQR(id) {
+    clearRoomQR();
+    if (!validRoomId(id)||typeof window.qrcode!=='function') return;
+    try {
+      const invite=new URL(location.protocol==='https:'?location.pathname:'/EB2/',
+        location.protocol==='https:'?location.origin:'https://kurorosuke.github.io');
+      invite.searchParams.set('room',id);
+      const qr=window.qrcode(0,'M');
+      qr.addData(invite.href,'Byte');
+      qr.make();
+      ui['room-qr-image'].src='data:image/svg+xml;charset=utf-8,'+
+        encodeURIComponent(qr.createSvgTag(5,20));
+      ui['room-qr'].hidden=false;
+    } catch {
+      // A QR failure must not interfere with the existing room ID and copy control.
+    }
+  }
+  function openInviteFromUrl() {
+    const ids=new URLSearchParams(location.search).getAll('room');
+    if (ids.length!==1||!validRoomId(ids[0])||!none||game||onlineSession) return;
+    openGuide('friend');
+    openLobby();
+    if (!ui.lobby.open) return;
+    ui['join-id'].value=ids[0];
+    write(ui['online-status'],'招待リンクから対戦IDを入力しました。「参加」を押すと接続します。');
+    ui['join-room'].focus({preventScroll:true});
+  }
   let onlineSession=null, peerLoading;
   const onlineActive=()=>Boolean(onlineSession?.view);
   function makeOnlineTable(round,rounds=[]) {
@@ -2818,6 +2859,7 @@ const CrystalCIF = (() => {
       session.channel?.close();session.peer?.destroy();
     }
     ui['room-code-row'].hidden=true;
+    clearRoomQR();
     ui['hand-audit-status'].hidden=true;
     ui['join-form'].hidden=false;
     ui['online-leave'].hidden=true;
@@ -2877,7 +2919,7 @@ const CrystalCIF = (() => {
       ui['online-status'].setAttribute('data-error','');
       return;
     }
-    if (!host&&!/^EB3-[a-zA-Z0-9_-]{6,70}$/.test(roomId)) {
+    if (!host&&!validRoomId(roomId)) {
       ui['online-status'].setAttribute('data-error','');
       write(ui['online-status'],'相手の対戦IDを入力してください。');return;
     }
@@ -2907,6 +2949,7 @@ const CrystalCIF = (() => {
         if (host) {
           clearTimeout(session.timer);write(ui['room-code'],peer.id);
           ui['room-code-row'].hidden=false;
+          showRoomQR(peer.id);
           write(ui['online-status'],'対戦IDを相手に共有してください。');
         } else {
           bindRoomChannel(session,peer.connect(roomId,{reliable:true,serialization:'json',
@@ -4205,7 +4248,7 @@ const CrystalCIF = (() => {
     if (game.entry) {closeEntry();return;}
     if (game.inspected!=null) {game.inspected=null;game.notice='';render();}
   });
-  loadCatalog();
+  loadCatalog().then(openInviteFromUrl);
   fitTable();
   document.fonts?.ready.then(fitTable);
 })();
