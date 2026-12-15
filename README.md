@@ -44,12 +44,7 @@ python -m http.server 8000
 
 詳しくは [デッキ配分と比較実験](DECK-balance-ja.md)、[コース選択の開発メモ](README-course-ja.md)、[画面・対戦機能の変更記録](README-redline-ja.md) を参照してください。
 
-## 使用素材・出典
-
-- 友達対戦の通信：[PeerJS 1.5.4](https://github.com/peers/peerjs/tree/v1.5.4)（[MIT License](https://github.com/peers/peerjs/blob/v1.5.4/LICENSE)、CDNから読み込み）。
-- 招待QR：[QR Code Generator for JavaScript 1.4.4](https://github.com/kazuhikoarase/qrcode-generator)（[MIT License](qrcode-generator-LICENSE.txt)）。
-- フォント：[Noto Sans JP](NotoSansJP-OFL.txt)・[Noto Sans](NotoSans-OFL.txt)（SIL Open Font License 1.1）。
-- 結晶構造データ：Crystallography Open Database（CC0）、Alexandria・Materials Project・[Materials Cloud MC3D](https://archive.materialscloud.org/doi/10.24435/materialscloud:23-ge)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。各構造の出典はゲーム内に表示し、座標はゲーム内表示用に変換しています。関連するクレジットは [`crystal-credits.txt`](crystal-credits.txt) にあります。
-- 効果音：ブラウザー内で合成。外部音源は使用していません。
-
+## ライセンス・出典
+- EB2本体：[MIT License](LICENSE)
+- 外部ライブラリ・フォント・構造データ：[出典一覧とライセンス本文](LICENSES/README.md)
 EB2本体のライセンスは [`LICENSE`](LICENSE) を参照してください。第三者の素材やデータにはそれぞれの条件が適用されます。
